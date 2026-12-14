@@ -136,11 +136,17 @@ input { font-family: GM; font-size: 20px; padding: 10px 14px; border-radius: 12p
 
 /* 아래 조작 */
 #hud { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 5; display: flex; gap: 12px; align-items: center; }
-#rollBtn { display: none; position: relative; width: 150px; height: 150px; border-radius: 50%; font-size: 26px; line-height: 1.15; color: #fff; text-shadow: 0 3px 0 rgba(0,0,0,.3); background: radial-gradient(circle at 40% 30%, #ff9a9e, #ff4f58 60%, #c52a33); border: 6px solid #fff; box-shadow: 0 8px 0 #8f1c23, 0 0 40px rgba(255,90,95,.6); animation: pulse 1.1s ease-in-out infinite alternate; }
-#rollBtn.on { display: block; }
-#rollBtn::before { content: ""; position: absolute; inset: -14px; border-radius: 50%; background: conic-gradient(var(--sun) calc(var(--g, 0) * 1%), transparent 0); z-index: -1; }
-#rollBtn:active { transform: translateY(5px); box-shadow: 0 3px 0 #8f1c23; }
-@keyframes pulse { to { box-shadow: 0 8px 0 #8f1c23, 0 0 60px rgba(255,204,51,.8); } }
+#rollBtn { display: none; position: relative; white-space: nowrap; min-width: 270px; padding: 13px 30px 28px 88px; border-radius: 22px; font-family: GB; font-size: 28px; line-height: 1.1; color: #4a2200; text-align: left; background: linear-gradient(#fff09a, #ffc928 50%, #ffa000); border: 4px solid #fff; box-shadow: 0 7px 0 #b56a00, 0 14px 24px rgba(0,0,0,.45), 0 0 0 3px rgba(181,106,0,.5); }
+#rollBtn.on { display: block; animation: rbIn .4s cubic-bezier(.2,1.5,.4,1); }
+@keyframes rbIn { from { transform: scale(.5) translateY(30px); opacity: 0; } }
+#rollBtn small { display: block; font-family: GM; font-size: 13px; opacity: .75; margin-top: 3px; }
+#rollBtn .ic { position: absolute; left: 16px; top: 50%; width: 58px; height: 58px; margin-top: -31px; filter: drop-shadow(0 3px 0 rgba(120,50,0,.45)); }
+#rollBtn .ic svg { width: 100%; height: 100%; display: block; }
+#rollBtn .gauge { position: absolute; left: 88px; right: 22px; bottom: 11px; height: 10px; border-radius: 6px; background: rgba(110,50,0,.25); overflow: hidden; }
+#rollBtn .gauge i { display: block; height: 100%; width: calc(var(--g, 0) * 1%); background: linear-gradient(90deg, #ff7a45, #ff2d55); border-radius: 6px; }
+#rollBtn.hold .ic { animation: dshake .12s linear infinite; }
+@keyframes dshake { 0% { transform: rotate(-12deg); } 50% { transform: rotate(12deg); } 100% { transform: rotate(-12deg); } }
+#rollBtn:active { transform: translateY(5px); box-shadow: 0 2px 0 #b56a00, 0 6px 12px rgba(0,0,0,.4); }
 #acts { display: flex; gap: 10px; }
 #tools { position: absolute; right: 150px; top: 14px; z-index: 6; display: flex; gap: 8px; }
 body:has(#game.on) .homeBgm { display: none; }
@@ -214,7 +220,10 @@ body:has(#game.on) .homeBgm { display: none; }
   .pp .nm { font-size: 15px; }
   .pp .st { font-size: 12px; }
   #hud { position: fixed; bottom: 12px; }
-  #rollBtn { width: 120px; height: 120px; font-size: 22px; }
+  body #banner.pop { animation-name: bpopM; }
+  #rpick button { flex: 0 0 calc(50% - 4px); padding: 4px; } #rpick img { height: 26px; margin: 0 auto; max-width: 100%; object-fit: contain; }
+  #rollBtn { min-width: 230px; font-size: 23px; padding: 11px 20px 25px 74px; } #rollBtn .ic { left: 12px; width: 48px; height: 48px; margin-top: -26px; } #rollBtn .gauge { left: 74px; right: 16px; }
+  #center #tray { width: 104px; height: 104px; border-width: 4px; }
   #tools { top: 10px; left: 10px; right: auto; }
   .logo { height: 24px; position: absolute; }
   .sheet { padding: 14px; }
@@ -222,6 +231,66 @@ body:has(#game.on) .homeBgm { display: none; }
   .btn { font-size: 17px; padding: 12px 16px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+
+/* 주사위 받침 */
+#tray { position: relative; width: 196px; height: 196px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 50% 42%, #343a92 0%, #1a1f5c 58%, #0b0d2e 100%); border: 6px solid #ffcc33; box-shadow: 0 0 0 4px #b07800, inset 0 12px 26px rgba(0,0,0,.65), 0 16px 26px rgba(0,0,0,.55), 0 0 46px rgba(255,204,51,.5); }
+#tray::after { content: ''; position: absolute; left: 22%; right: 22%; bottom: 17%; height: 13%; border-radius: 50%; background: rgba(0,0,0,.6); filter: blur(5px); }
+#tray .dice { z-index: 1; }
+#banner.pop { animation: bpop .7s cubic-bezier(.2,1.6,.4,1); }
+@keyframes bpopM { 0% { transform: scale(.85); } 60% { transform: scale(1.04); box-shadow: 0 0 30px 6px rgba(255,204,51,.8); } 100% { transform: none; } }
+@keyframes bpop { 0% { transform: translateX(-50%) scale(.6); } 60% { transform: translateX(-50%) scale(1.12); box-shadow: 0 0 30px 6px rgba(255,204,51,.8); } 100% { transform: translateX(-50%) scale(1); } }
+.nhint { font-size: 16px; opacity: .85; margin: -4px 0 4px; }
+/* 채우기 창: 내 악보 */
+#prevWrap { background: #fff; border-radius: 14px; padding: 6px 10px 2px; margin-bottom: 10px; border: 2px dashed #e6dcf2; }
+#prevWrap .pv-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-family: GB; font-size: 15px; }
+#prevWrap .pv-h button { font-size: 14px; padding: 6px 10px; border-radius: 10px; background: #efe8fb; color: #4b2e83; border: 2px solid #d8c8f2; font-family: GB; }
+#prevScore svg { width: 100%; display: block; }
+#keyRand { background: linear-gradient(#fff3b0, #ffd23f) !important; color: #5a3300 !important; border-color: #e0a800 !important; }
+/* 연출 창 */
+#evt { position: fixed; inset: 0; display: none; place-items: center; z-index: 24; pointer-events: none; background: rgba(8,10,30,.5); }
+#evt.on { display: grid; }
+.evc { background: var(--cream); color: var(--ink); border-radius: 22px; border: 5px solid var(--c, var(--sun)); padding: 14px 18px 16px; width: min(640px, 92vw); box-shadow: 0 20px 50px rgba(0,0,0,.5); animation: evIn .4s cubic-bezier(.2,1.5,.4,1); }
+@keyframes evIn { from { transform: scale(.5) translateY(40px); opacity: 0; } }
+.evh { font-family: GB; font-size: 24px; display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.evh img { width: 46px; height: 46px; border-radius: 50%; border: 3px solid var(--c); background: #fff; object-fit: cover; }
+.evf { font-family: GB; font-size: 26px; text-align: center; margin-top: 10px; color: #e5484d; opacity: 0; animation: evf .4s 2s forwards; }
+@keyframes evf { from { transform: scale(.4); } to { opacity: 1; transform: scale(1); } }
+.evbar { position: relative; background: #fff; border-radius: 14px; overflow: hidden; }
+.evbar svg { width: 100%; display: block; }
+.evbar .lay1 { position: absolute; inset: 0; clip-path: inset(0 0 0 0%); animation: wipe 1.5s .5s linear forwards; }
+@keyframes wipe { to { clip-path: inset(0 0 0 100%); } }
+.eraser { position: absolute; top: 0; bottom: 0; left: 0; width: 0; animation: emove 1.5s .5s linear both; }
+@keyframes emove { from { left: 0%; } to { left: 100%; } }
+.eraser i { position: absolute; left: -32px; top: 20%; width: 64px; height: 96px; border-radius: 12px; border: 3px solid #fff; background: linear-gradient(#ff9ab8 0 56%, #3b82f6 56% 100%); box-shadow: 0 8px 14px rgba(0,0,0,.35); animation: ewig .16s ease-in-out infinite alternate; }
+@keyframes ewig { from { transform: rotate(-22deg) translateY(-14px); } to { transform: rotate(-28deg) translateY(22px); } }
+.evc.erase { animation: evIn .4s cubic-bezier(.2,1.5,.4,1), hitShake .4s 2s; }
+@keyframes hitShake { 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+.sw-row { display: grid; grid-template-columns: 1fr 60px 1fr; align-items: center; font-family: GB; font-size: 22px; margin-bottom: 8px; }
+.sw-row .n { display: flex; align-items: center; gap: 8px; justify-content: center; }
+.sw-row .n img { width: 40px; height: 40px; border-radius: 50%; border: 3px solid; background: #fff; }
+.sw-row svg { width: 60px; }
+.sw-sheets { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.sw-s { background: #fff; border-radius: 12px; border: 3px solid var(--c); padding: 4px; position: relative; }
+.sw-s svg { width: 100%; display: block; }
+.sw-s.a { z-index: 2; animation: swA 1.3s .6s cubic-bezier(.6,0,.3,1) forwards; }
+.sw-s.b { animation: swB 1.3s .6s cubic-bezier(.6,0,.3,1) forwards; }
+@keyframes swA { 50% { transform: translate(calc(50% + 6px), -46px) rotate(5deg) scale(1.08); } 100% { transform: translate(calc(100% + 12px), 0); } }
+@keyframes swB { 50% { transform: translate(calc(-50% - 6px), 46px) rotate(-5deg) scale(.94); } 100% { transform: translate(calc(-100% - 12px), 0); } }
+.evc.swap { width: min(900px, 94vw); }
+.evc.swap .evf { color: #7c4dff; }
+/* 말 연출 */
+.tk .rk { position: absolute; left: 50%; bottom: -10%; width: 80%; margin-left: -40%; z-index: -1; filter: drop-shadow(0 6px 6px rgba(0,0,0,.4)); }
+.tk.stuck .bob { transform-origin: 50% 100%; animation: rock 1.4s ease-in-out infinite alternate; }
+.tk.stuck .bob::after { content: 'Z z'; position: absolute; right: 8%; top: 4%; font-family: GB; font-size: 18px; color: #fff; -webkit-text-stroke: 4px #1f2a5a; paint-order: stroke fill; animation: zz 1.6s ease-in-out infinite; }
+@keyframes rock { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+@keyframes zz { 0% { transform: translateY(6px); opacity: 0; } 40% { opacity: 1; } 100% { transform: translateY(-14px); opacity: 0; } }
+.tk .bob { position: relative; }
+.tk.shine .bob img { animation: shine .35s 6 alternate; }
+@keyframes shine { to { filter: drop-shadow(0 0 10px #ffd23f) drop-shadow(0 0 22px #ffd23f) brightness(1.3); } }
+.tk.launch .bob { animation: launch .8s cubic-bezier(.5,0,.9,.4) forwards; }
+@keyframes launch { 0% { transform: translateY(0); } 18% { transform: translateY(8%) scale(1.05, .92); } 100% { transform: translateY(-460%) scale(.7); opacity: 0; } }
+.tk.landing .bob { animation: landing .85s cubic-bezier(.2,.9,.3,1.25); }
+@keyframes landing { 0% { transform: translateY(-460%) scale(.7); opacity: 0; } 25% { opacity: 1; } 100% { transform: none; opacity: 1; } }
 </style>
 </head>
 <body>
@@ -241,6 +310,7 @@ body:has(#game.on) .homeBgm { display: none; }
 <section id="setup" class="screen">
   <h2 style="font-size:32px">몇 명이 할까요?</h2>
   <div class="count" id="count"></div>
+  <p class="nhint">모둠 이름이나 내 이름을 써요. 안 쓰면 1모둠, 2모둠…</p>
   <div id="names"></div>
   <div style="display:flex;gap:12px">
     <button class="btn ghost" onclick="go('home')">처음으로</button>
@@ -269,10 +339,10 @@ body:has(#game.on) .homeBgm { display: none; }
   <div id="banner"><img id="bAv" src="img/av1.png" alt=""><div><div id="turnName"></div><div id="msg"></div></div></div>
   <div id="tools"><button class="bgmBtn" onclick="bgmToggle()">음악 끄기</button><button onclick="showRules()">규칙</button><button id="endBtn" onclick="endGame()">게임 끝내기</button></div>
   <div id="boardWrap"><div id="plane"><img class="board" src="img/board.png" alt="게임판">
-    <div id="center"><div id="live"><div class="lt" id="liveT"></div><div id="liveS"></div></div><div class="dice big" id="die"></div></div>
+    <div id="center"><div id="live"><div class="lt" id="liveT"></div><div id="liveS"></div></div><div id="tray"><div class="dice big" id="die"></div></div></div>
   </div></div>
   <div id="panels"></div>
-  <div id="hud"><button id="rollBtn">꾹 눌러<br>굴리기!</button><div id="acts"></div></div>
+  <div id="hud"><button id="rollBtn"><span class="ic"><svg viewBox="0 0 40 40"><rect x="3" y="3" width="34" height="34" rx="9" fill="#f0303c" stroke="#fff" stroke-width="3"/><circle cx="12.5" cy="12.5" r="3.6" fill="#fff"/><circle cx="20" cy="20" r="3.6" fill="#ffd23f"/><circle cx="27.5" cy="27.5" r="3.6" fill="#fff"/></svg></span>주사위 굴리기<small>꾹 눌렀다 떼면 굴러가요</small><span class="gauge"><i></i></span></button><div id="acts"></div></div>
 </section>
 
 <section id="solo" class="screen">
@@ -291,21 +361,23 @@ body:has(#game.on) .homeBgm { display: none; }
 </section>
 
 <div id="stamp"></div>
+<div id="evt"></div>
 
 <!-- 마디 채우기 -->
 <div class="modal" id="fill">
   <div class="sheet">
     <h2 id="fillTitle"></h2>
     <div class="sub" id="fillSub"></div>
+    <div id="prevWrap"><div class="pv-h">내 악보 <button onclick="prevListen(0)">앞 마디랑 이어 듣기</button><button onclick="prevListen(1)">처음부터 듣기</button></div><div id="prevScore"></div></div>
     <div id="rpick"></div>
     <img class="rimg" id="fillImg" alt="리듬꼴">
     <div id="barView"></div>
     <div id="keys"></div>
     <div class="mrow">
       <div class="left">
-        <button class="btn ghost" onclick="fillRandom()">아무거나 채우기</button>
+        <button class="btn ghost" id="keyRand" onclick="fillRandom()">다시 뽑기</button>
         <button class="btn ghost" onclick="fillClear()">다 지우기</button>
-        <button class="btn ghost" onclick="fillListen()">들어보기</button>
+        <button class="btn ghost" onclick="fillListen()">이 마디 듣기</button>
       </div>
       <button class="btn" id="fillDone" onclick="fillDone()">다 채웠어요</button>
     </div>
@@ -456,12 +528,14 @@ function tone(m, t, d, vol = .22) {
   [[1, 'triangle', 1], [2, 'sine', .25], [3, 'sine', .08]].forEach(([h, type, v]) => { const o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.value = f * h; g.gain.value = v; o.connect(g); g.connect(out); o.start(t); o.stop(t + d + .6); });
 }
 function sfxRoll() { try { const a = ac(); for (let i = 0; i < 6; i++) { const t = a.currentTime + i * .07, n = a.createBufferSource(), b = a.createBuffer(1, 2000, a.sampleRate), d = b.getChannelData(0); for (let j = 0; j < 2000; j++) d[j] = (Math.random() * 2 - 1) * (1 - j / 2000); n.buffer = b; const g = a.createGain(); g.gain.value = .25; n.connect(g); g.connect(a.destination); n.start(t); } } catch (e) {} }
+function sfxErase() { try { const a = ac(); for (let i = 0; i < 9; i++) { const t = a.currentTime + .5 + i * .17, n = a.createBufferSource(), len = 3500, b = a.createBuffer(1, len, a.sampleRate), d = b.getChannelData(0); for (let j = 0; j < len; j++) d[j] = (Math.random() * 2 - 1) * Math.sin(Math.PI * j / len); n.buffer = b; const f = a.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2600 + (i % 2) * 900; const g = a.createGain(); g.gain.value = .35; n.connect(f); f.connect(g); g.connect(a.destination); n.start(t); } } catch (e) {} }
+function sfxWhoosh() { try { const a = ac(), t = a.currentTime, o = a.createOscillator(), g = a.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(180, t); o.frequency.exponentialRampToValueAtTime(1400, t + .7); g.gain.setValueAtTime(.001, t); g.gain.exponentialRampToValueAtTime(.18, t + .1); g.gain.exponentialRampToValueAtTime(.001, t + .75); o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + .8); } catch (e) {} }
 function sfx(kind) { try { const t = ac().currentTime; ({ good: [72, 76, 79, 84], bad: [64, 60], step: [84], win: [72, 76, 79, 84, 88, 91] })[kind].forEach((m, i) => tone(m, t + i * .09, .12, .14)); } catch (e) {} }
 let playTimer = [];
-function playScore(bars, holder, onlyBar) {
+function playScore(bars, holder, onlyBar, lst) {
   playTimer.forEach(clearTimeout); playTimer = [];
   const a = ac(), e8 = 60 / 96 / 2, t0 = a.currentTime + .1;
-  const list = onlyBar != null ? [onlyBar] : [0, 1, 2, 3, 4, 5, 6, 7];
+  const list = lst || (onlyBar != null ? [onlyBar] : [0, 1, 2, 3, 4, 5, 6, 7]);
   list.forEach((bi, n) => {
     const bar = bars[bi], tb = t0 + n * 8 * e8;
     const root = { I: 48, ii: 50, IV: 53, V: 55, iii: 52, vi: 57 }[PROG[bi]];
@@ -482,15 +556,16 @@ function openFill(bars, bi, r, teacher, title, done) {
   F = { bars, bi, r, notes: [], cur: 0, teacher, done };
   $('fillTitle').innerHTML = title;
   $('rpick').innerHTML = teacher ? [1, 2, 3, 4, 5, 6].map(n => `<button onclick="pickR(${n})" id="rp${n}"><img src="img/r${n}.png" alt="${n}번"></button>`).join('') : '';
-  setR(r || 1); $('fill').classList.add('on');
+  $('keyRand').style.display = teacher ? '' : 'none';
+  setR(r || 1); if (teacher) fillRandom(); $('fill').classList.add('on');
 }
-function pickR(n) { setR(n); }
+function pickR(n) { setR(n); if (F.teacher) fillRandom(); }
 function setR(n) {
   F.r = n; F.notes = RHY[n].map(d => d < 0 ? 'rest' : null); F.cur = F.notes.indexOf(null);
   document.querySelectorAll('#rpick button').forEach((b, i) => b.classList.toggle('sel', i + 1 === n));
   $('fillImg').src = `img/r${n}.png`;
   const ch = PROG[F.bi], cnt = RHY[n].filter(d => d > 0).length;
-  $('fillSub').innerHTML = `<b>${F.bi + 1}마디</b> · 화음 <span class="chord">${ch}</span> = ${TONES[ch].map(p => NAMES[p]).join(' · ')} &nbsp;→ 이 세 음으로 음표 <b>${cnt}개</b>를 채워요. 순서·반복·높이는 마음대로!`;
+  $('fillSub').innerHTML = (F.teacher ? '<b style="color:#c78a00">황금열쇠 찬스!</b> 리듬꼴을 고르면 음이 저절로 채워져요. 맘에 안 들면 <b>다시 뽑기</b>! 음표를 눌러 고쳐도 돼요.<br>' : '') + `<b>${F.bi + 1}마디</b> · 화음 <span class="chord">${ch}</span> = ${TONES[ch].map(p => NAMES[p]).join(' · ')} &nbsp;→ 이 세 음으로 음표 <b>${cnt}개</b>를 채워요. 순서·반복·높이는 마음대로!`;
   $('keys').innerHTML = chordNotes(ch).map(m => `<button class="${m >= 72 ? 'hi' : ''}" onclick="putNote(${m})">${noteName(m)}</button>`).join('');
   drawFill();
 }
@@ -506,7 +581,7 @@ function drawFill() {
   g += barNotes(one[0], x0 + head, mw, y0, sp, { cur: F.cur });
   $('barView').innerHTML = `<svg viewBox="0 0 ${W} ${sp * 10.6}">${g}</svg>`;
   $('barView').querySelectorAll('.slot').forEach(r => r.onclick = () => { F.cur = +r.dataset.k; drawFill(); });
-  $('fillDone').disabled = F.notes.includes(null);
+  $('fillDone').disabled = F.notes.includes(null); drawPrev();
   if (F.onDraft) F.onDraft(F.r, F.notes.map(x => x === 'rest' ? null : x));
 }
 function putNote(m) {
@@ -517,6 +592,9 @@ function putNote(m) {
 }
 function fillRandom() { const pool = chordNotes(PROG[F.bi]).filter(m => m <= 79); F.notes = F.notes.map(x => x === 'rest' ? x : pool[rnd(pool.length)]); drawFill(); }
 function fillClear() { F.notes = F.notes.map(x => x === 'rest' ? x : null); F.cur = F.notes.indexOf(null); drawFill(); }
+function fillTmp() { const tmp = F.bars.slice(); tmp[F.bi] = { r: F.r, notes: F.notes.map(x => x === 'rest' ? null : x) }; return tmp; }
+function drawPrev(hl) { if (!F) return; const on = F.bi > 0; $('prevWrap').style.display = on ? '' : 'none'; if (!on) return; const nar = innerWidth < 700; $('prevScore').innerHTML = scoreSVG(fillTmp(), { lines: nar ? 2 : 1, sp: nar ? 11 : 10, w: nar ? 760 : 1350, active: F.bi, hl }); }
+function prevListen(all) { if (!F || F.bi < 1) return; const lst = all ? Array.from({ length: F.bi + 1 }, (_, i) => i) : [F.bi - 1, F.bi]; hlHook.prevScore = hl => drawPrev(hl); playScore(fillTmp(), 'prevScore', null, lst); }
 function fillListen() { const tmp = F.bars.slice(); tmp[F.bi] = { r: F.r, notes: F.notes.map(x => x === 'rest' ? null : x) }; playScore(tmp, null, F.bi); }
 function fillDone() {
   const r = F.r, notes = F.notes.map(x => x === 'rest' ? null : x);
@@ -535,7 +613,7 @@ function showRules() {
   · 주사위를 굴려 나온 수만큼 말을 옮겨요. 1마디부터 차례대로 채워요.<br>
   · <b>숫자 칸</b> = 리듬꼴 번호. 그 마디 화음의 음으로 음표를 모두 채워요.<br>
   · <b>우주여행</b>: 이번엔 멈추고, 다음 차례에 원하는 칸으로 날아가요.<br>
-  · <b>무인도</b>: 2번 쉬어요. · <b>황금열쇠</b>: 선생님이 한 마디를 채워 줘요.<br>
+  · <b>무인도</b>: 2번 쉬어요. · <b>황금열쇠</b>: 리듬꼴을 고르면 음이 저절로 채워져요(다시 뽑기 가능).<br>
   · <b>공격</b>: 상대 한 명이 마지막으로 채운 마디를 지워요.<br>
   · <b>교환</b>: 원하면 상대와 악보를 통째로 바꿔요(상대는 거절 못 해요).<br>
   · 8마디는 온음표 '도'로 정해져 있어요. 7마디까지 먼저 채운 사람이 1등!</div>`, [{ label: '알겠어요', go: () => {} }]);
@@ -551,7 +629,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 function buildSetup() {
   $('count').innerHTML = [2, 3, 4].map(n => `<button class="${n === nPlayers ? 'sel' : ''}" onclick="nPlayers=${n};buildSetup()">${n}</button>`).join('');
   const old = [...document.querySelectorAll('#names input')].map(i => i.value);
-  $('names').innerHTML = Array.from({ length: nPlayers }, (_, i) => `<label><img src="img/av${i + 1}.png" alt="" style="border-color:${COLORS[i]}"><input value="${esc(old[i] || (i + 1) + '모둠')}" maxlength="8"></label>`).join('');
+  $('names').innerHTML = Array.from({ length: nPlayers }, (_, i) => `<label><img src="img/av${i + 1}.png" alt="" style="border-color:${COLORS[i]}"><input value="${esc(old[i] || '')}" placeholder="${i + 1}모둠" maxlength="8"></label>`).join('');
 }
 function newGame(names) {
   return { gid: Date.now(), ps: names.map((n, i) => ({ name: esc(n), color: COLORS[i], pos: 0, bars: emptyBars(), skip: 0, space: false, rank: 0, off: false })), turn: 0, phase: 'roll', pseq: 0, msg: '', ranks: [], anim: { seq: 0 }, fx: { seq: 0 }, fill: null, draft: null, targets: [], final: false, justDone: false };
@@ -563,8 +641,9 @@ function startGame() {
 }
 function cur() { return G.ps[G.turn]; }
 function canAct() { return !NET.on || G.turn === NET.me || (NET.host && G.ps[G.turn].off); }
-function setPhase(ph) { G.phase = ph; G.pseq++; }
-function fx(kind, st) { G.fx = { seq: G.fx.seq + 1, kind, st: st || null }; }
+function setPhase(ph, ms) { G.phase = ph; G.pseq++; if (ph === 'msg' || ph === 'island') { const s = G.pseq; setTimeout(() => autoNext(s), ms || (ph === 'island' ? 2300 : 2500)); } }
+function autoNext(s) { if (!G || G.pseq !== s || !isAuth() || (G.phase !== 'msg' && G.phase !== 'island')) return; if (G.phase === 'island') cur().skip--; if (G.final) setPhase('done'); else nextTurn(); push(); }
+function fx(kind, st, ev) { G.fx = { seq: G.fx.seq + 1, kind, st: st || null, ev: ev || null }; }
 
 // ── 규칙 (방장/한 화면 기기만 실행) ──
 function beginTurn() {
@@ -581,14 +660,14 @@ function nextTurn() {
 function land() {
   const p = cur(), type = CELLS[p.pos], bi = nextBar(p.bars);
   if (type[0] === 'n') { G.fill = { bi, r: +type[1], teacher: false }; G.draft = null; G.msg = `리듬꼴 <b>${type[1]}번</b> 칸! ${bi + 1}마디를 채워요.`; setPhase('fill'); }
-  else if (type === 'S') { G.msg = 'START 칸이에요. 그냥 쉬어 가요.'; setPhase('msg'); }
+  else if (type === 'S') { G.msg = 'START 칸이에요. 그냥 쉬어 가요.'; setPhase('msg', 1800); }
   else if (type === 'U') { p.space = true; fx('good', { t: '우주여행!', c: '#7fd6ff', img: 'rocket' }); G.msg = '🚀 <b>우주여행</b> 칸! 이번엔 멈추고, 다음 차례에 원하는 칸으로 날아가요.'; setPhase('msg'); }
   else if (type === 'I') { p.skip = 2; fx('bad', { t: '무인도!', c: '#6ee7a0', img: 'palm' }); G.msg = '🏝 <b>무인도</b>에 갇혔어요! 2번 쉬어요.'; setPhase('msg'); }
-  else if (type === 'K') { fx('win', { t: '황금열쇠!', c: '#ffcc33', img: 'cut_key', flip: true }); G.fill = { bi, r: 1, teacher: true }; G.draft = null; G.msg = NET.on ? '🔑 <b>황금열쇠</b>! 리듬꼴을 마음대로 골라 한 마디를 채워요.' : '🔑 <b>황금열쇠</b> - 선생님 찬스! 선생님이 한 마디를 채워 줘요.'; setPhase('fill'); }
+  else if (type === 'K') { fx('win', { t: '황금열쇠!', c: '#ffcc33', img: 'cut_key', flip: true }); G.fill = { bi, r: 1, teacher: true }; G.draft = null; G.msg = '🔑 <b>황금열쇠</b>! 리듬꼴을 고르면 음이 저절로 채워져요.'; fx('win', null, { type: 'shine', p: G.turn }); setPhase('fill'); }
   else if (type === 'A') {
     fx('bad', { t: '공격!', c: '#ff5a5f' });
     G.targets = G.ps.map((q, i) => i).filter(i => i !== G.turn && !G.ps[i].rank && lastBar(G.ps[i].bars) >= 0);
-    if (!G.targets.length) { G.msg = '<b>공격</b> 칸! 그런데 지울 마디가 있는 상대가 없어요.'; setPhase('msg'); }
+    if (!G.targets.length) { G.msg = '<b>공격</b> 칸! 그런데 지울 마디가 있는 상대가 없어요.'; setPhase('msg', 2600); }
     else { G.msg = '<b>공격</b> 칸! 상대 한 명의 마지막 마디를 지울 수 있어요.'; setPhase('attack'); }
   } else if (type === 'X') {
     fx('good', { t: '교환!', c: '#c4a6ff' });
@@ -603,7 +682,7 @@ function afterFill() {
     const left = G.ps.filter(q => !q.rank);
     if (left.length === 1) left[0].rank = G.ps.length;
     G.final = left.length <= 1; G.justDone = true;
-    G.msg = `🎉 ${p.name} 악보 완성! <b>${p.rank}등</b>이에요!`; setPhase('msg');
+    G.msg = `🎉 ${p.name} 악보 완성! <b>${p.rank}등</b>이에요!`; setPhase('msg', 3600);
   } else nextTurn();
 }
 function okNotes(bi, r, notes) {
@@ -623,9 +702,9 @@ function apply(a, from) {
     const ps = G.pseq; setTimeout(() => { if (G && G.pseq === ps) { land(); push(); } }, 1150 + 260 * n + 350); return;
   }
   if (a.t === 'pick' && G.phase === 'space' && a.cell >= 0 && a.cell < 30) {
-    p.pos = a.cell; p.space = false; G.anim = { seq: G.anim.seq + 1, p: G.turn, n: 0, path: [a.cell] }; fx('good');
+    const from = p.pos; p.pos = a.cell; p.space = false; G.anim = { seq: G.anim.seq + 1, p: G.turn, n: 0, path: [a.cell], fly: true, from };
     G.msg = '슝! 우주여행으로 날아가요.'; setPhase('moving'); push();
-    const ps = G.pseq; setTimeout(() => { if (G && G.pseq === ps) { land(); push(); } }, 700); return;
+    const ps = G.pseq; setTimeout(() => { if (G && G.pseq === ps) { land(); push(); } }, 2000); return;
   }
   if (a.t === 'fill' && G.phase === 'fill') {
     const r = G.fill.teacher ? a.r : G.fill.r;
@@ -633,13 +712,14 @@ function apply(a, from) {
     p.bars[G.fill.bi] = { r, notes: a.notes }; G.draft = null; fx('good'); afterFill(); push(); return;
   }
   if (a.t === 'attack' && G.phase === 'attack' && G.targets.includes(a.target)) {
-    const q = G.ps[a.target], lb = lastBar(q.bars); q.bars[lb] = null; fx('bad', { t: '쾅!', c: '#ff5a5f' });
-    G.msg = `${p.name}이(가) ${q.name}의 ${lb + 1}마디를 지웠어요!`; setPhase('msg'); push(); return;
+    const q = G.ps[a.target], lb = lastBar(q.bars), was = q.bars[lb]; q.bars[lb] = null; fx('bad', null, { type: 'erase', p: a.target, name: q.name, color: q.color, bi: lb, bar: was });
+    G.msg = `${p.name}이(가) ${q.name}의 ${lb + 1}마디를 지웠어요!`; setPhase('msg', 3400); push(); return;
   }
   if (a.t === 'swap' && G.phase === 'swap') {
-    if (G.targets.includes(a.target)) { const q = G.ps[a.target]; [p.bars, q.bars] = [q.bars, p.bars]; fx('good'); G.msg = `${p.name}와(과) ${q.name}의 악보가 바뀌었어요!`; }
+    let ms = 1800;
+    if (G.targets.includes(a.target)) { const q = G.ps[a.target]; fx('good', null, { type: 'swap', a: { p: G.turn, name: p.name, color: p.color, bars: p.bars }, b: { p: a.target, name: q.name, color: q.color, bars: q.bars } }); [p.bars, q.bars] = [q.bars, p.bars]; G.msg = `${p.name}와(과) ${q.name}의 악보가 바뀌었어요!`; ms = 3400; }
     else G.msg = '악보를 그대로 두었어요.';
-    setPhase('msg'); push(); return;
+    setPhase('msg', ms); push(); return;
   }
   if (a.t === 'next' && (G.phase === 'msg' || G.phase === 'island')) {
     if (G.phase === 'island') p.skip--;
@@ -651,7 +731,7 @@ function act(a) { if (NET.on && !NET.host) { try { NET.hostConn.send({ k: 'act',
 function push() { if (NET.on && NET.host) NET.conns.forEach(c => { try { if (c.open) c.send({ k: 'state', G }); } catch (e) {} }); show(); }
 
 // ── 화면 그리기 (모든 기기) ──
-let builtGid = 0, animSeen = 0, fxSeen = 0, askKey = '', doneSeen = 0, override = null;
+let lastTurnKey = '', builtGid = 0, animSeen = 0, fxSeen = 0, askKey = '', doneSeen = 0, override = null;
 function buildBoard() {
   const plane = $('plane'); plane.querySelectorAll('.cell,.tk').forEach(e => e.remove());
   CELLS.forEach((_, i) => { const r = cellRect(i), d = document.createElement('div'); d.className = 'cell'; d.id = 'cell' + i; Object.assign(d.style, { left: r.x / BW * 100 + '%', top: r.y / BH * 100 + '%', width: r.w / BW * 100 + '%', height: r.h / BH * 100 + '%' }); d.onclick = () => { if (G && G.phase === 'space' && canAct()) act({ t: 'pick', cell: i }); }; plane.appendChild(d); });
@@ -663,11 +743,25 @@ function show() {
   if (!G) return;
   if (!$('game').classList.contains('on')) go('game');
   if (builtGid !== G.gid) buildBoard();
-  if (G.fx.seq > fxSeen) { fxSeen = G.fx.seq; G.fx.kind === 'cele' ? celebrate() : sfx(G.fx.kind); if (G.fx.st) showStamp(G.fx.st); }
+  if (G.fx.seq > fxSeen) { fxSeen = G.fx.seq; G.fx.kind === 'cele' ? celebrate() : sfx(G.fx.kind); if (G.fx.st) showStamp(G.fx.st); if (G.fx.ev) playEv(G.fx.ev); }
   if (G.anim.seq > animSeen) { animSeen = G.anim.seq; runAnim(G.anim); }
   placeTokens(); renderPlayers(); renderTurn();
 }
 let stampUntil = 0, rtT = null;
+function playEv(ev) {
+  const box = $('evt'), close = ms => { clearTimeout(box.t); box.t = setTimeout(() => { box.classList.remove('on'); box.innerHTML = ''; }, ms); };
+  if (ev.type === 'shine') { const t = $('tok' + ev.p); if (t) { t.classList.remove('shine'); void t.offsetWidth; t.classList.add('shine'); setTimeout(() => t.classList.remove('shine'), 2200); } return; }
+  if (ev.type === 'erase') {
+    box.innerHTML = `<div class="evc erase" style="--c:${ev.color}"><div class="evh"><img src="img/av${ev.p + 1}.png" alt="">${ev.name}의 ${ev.bi + 1}마디</div><div class="evbar"><div class="lay0">${oneBarSVG(null)}</div><div class="lay1">${oneBarSVG(ev.bar)}</div><div class="eraser"><i></i></div></div><div class="evf">싹싹 지워졌어요!</div></div>`;
+    box.classList.add('on'); sfxErase(); setTimeout(() => sfx('bad'), 2000); close(3000);
+  }
+  if (ev.type === 'swap') {
+    const arr = '<svg viewBox="0 0 60 40"><path d="M8 13h40l-8-8M52 27H12l8 8" fill="none" stroke="#7c4dff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const nm = o => `<div class="n"><img src="img/av${o.p + 1}.png" alt="" style="border-color:${o.color}">${o.name}</div>`, sh = (o, c) => `<div class="sw-s ${c}" style="--c:${o.color}">${scoreSVG(o.bars, { lines: 2, sp: 8, w: 560 })}</div>`;
+    box.innerHTML = `<div class="evc swap"><div class="sw-row">${nm(ev.a)}${arr}${nm(ev.b)}</div><div class="sw-sheets">${sh(ev.a, 'a')}${sh(ev.b, 'b')}</div><div class="evf">악보가 바뀌었어요!</div></div>`;
+    box.classList.add('on'); setTimeout(sfxWhoosh, 600); setTimeout(() => sfx('good'), 1950); close(3000);
+  }
+}
 function showStamp(st) {
   stampUntil = Date.now() + 1300;
   const img = st.img ? `<img src="img/${st.img}.png" alt="">` : '';
@@ -679,6 +773,12 @@ async function runAnim(an) {
     override = { p: an.p, pos: start }; placeTokens();
     sfxRoll(); showFace($('die'), an.n, true); dieFx($('die'), an.n); await wait(1150);
     for (const pos of an.path) { await wait(260); override = { p: an.p, pos }; placeTokens(); t.classList.remove('hop'); void t.offsetWidth; t.classList.add('hop'); sfx('step'); }
+  } else if (t && an.fly) {
+    override = { p: an.p, pos: an.from }; placeTokens();
+    const rk = document.createElement('img'); rk.src = 'img/rocket.png'; rk.className = 'rk'; t.querySelector('.bob').appendChild(rk);
+    t.classList.add('launch'); sfxWhoosh(); await wait(800);
+    t.style.transition = 'none'; override = { p: an.p, pos: an.path[0] }; placeTokens(); void t.offsetWidth; t.style.transition = '';
+    t.classList.remove('launch'); t.classList.add('landing'); await wait(850); t.classList.remove('landing'); rk.remove(); sfx('step');
   } else if (t) { t.classList.remove('hop'); void t.offsetWidth; t.classList.add('hop'); }
   override = null; placeTokens();
   const c = $('cell' + an.path[an.path.length - 1]); if (c) { c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); }
@@ -688,7 +788,7 @@ function placeTokens() {
   const tw = 5.6, th = 5.6 * BW / BH;
   G.ps.forEach((p, i) => { const pos = posOf(i), r = cellRect(pos), same = G.ps.filter((q, j) => posOf(j) === pos).length > 1, o = same ? offs[i] : [0, 0], t = $('tok' + i); if (!t) return;
     const top = (r.y + r.h * (.5 + o[1])) / BH * 100 - th / 2;
-    t.style.left = ((r.x + r.w * (.5 + o[0])) / BW * 100 - tw / 2) + '%'; t.style.top = top + '%'; t.style.zIndex = 10 + Math.round(top * 10); t.classList.toggle('me', i === G.turn && G.phase !== 'done'); });
+    t.style.left = ((r.x + r.w * (.5 + o[0])) / BW * 100 - tw / 2) + '%'; t.style.top = top + '%'; t.style.zIndex = 10 + Math.round(top * 10); t.classList.toggle('me', i === G.turn && G.phase !== 'done'); t.classList.toggle('stuck', p.skip > 0); });
   const pick = G.phase === 'space' && canAct();
   document.querySelectorAll('.cell').forEach(c => c.classList.toggle('pick', pick));
 }
@@ -705,7 +805,7 @@ function oneBarSVG(bar, bi) {
   let g = '';
   for (let k = 0; k < 5; k++) g += `<line x1="${x0}" x2="${W - 8}" y1="${y0 + k * sp}" y2="${y0 + k * sp}" stroke="#555" stroke-width="1.5"/>`;
   g += `<image href="img/clef.png" x="${x0 + 2}" y="${y0 - sp * 1.75}" height="${sp * 7.4}" width="${sp * 3.54}"/><line x1="${W - 8}" x2="${W - 8}" y1="${y0}" y2="${y0 + sp * 4}" stroke="#333" stroke-width="2"/>`;
-  g += barNotes(bar, x0 + head, mw, y0, sp, null);
+  if (bar) g += barNotes(bar, x0 + head, mw, y0, sp, null);
   return `<svg viewBox="0 0 ${W} ${sp * 10.4}">${g}</svg>`;
 }
 function renderTurn() {
@@ -715,28 +815,28 @@ function renderTurn() {
   let msg = G.msg, acts = [];
   const next = { label: '다음 사람', go: () => act({ t: 'next' }) };
   switch (G.phase) {
-    case 'roll': msg = mine ? '빨간 버튼을 눌러 주사위를 굴려요!' : `${p.name}이(가) 주사위를 굴릴 차례예요.`; break;
+    case 'roll': msg = mine ? '아래 노란 버튼을 꾹 눌렀다 떼서 주사위를 굴려요!' : `${p.name}이(가) 주사위를 굴릴 차례예요.`; break;
     case 'space': msg = mine ? '🚀 우주여행 출발! 게임판에서 <b>가고 싶은 칸</b>을 눌러요.' : `🚀 ${p.name}이(가) 날아갈 칸을 고르는 중이에요.`; break;
-    case 'island': if (mine) acts = [next]; break;
-    case 'msg': if (mine) acts = G.justDone ? [{ label: '들어보기', cls: 'violet', go: () => openBig(G.turn, true) }, G.final ? { label: '결과 보기', go: () => act({ t: 'next' }) } : next] : [next]; break;
+
     case 'fill': if (!mine) msg = `${p.name}이(가) ${G.fill.bi + 1}마디를 채우는 중이에요.`; break;
     case 'attack': case 'swap': if (!mine) msg += `<br>${p.name}이(가) 고르는 중이에요.`; break;
   }
   $('msg').innerHTML = msg;
+  const tk = G.gid + ':' + G.turn; if (G.phase === 'roll' && tk !== lastTurnKey) { lastTurnKey = tk; const b = $('banner'); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); } if (G.phase !== 'roll') lastTurnKey = '';
   $('rollBtn').classList.toggle('on', G.phase === 'roll' && mine);
   $('acts').innerHTML = acts.map((a, i) => `<button class="btn ${a.cls || ''}" id="act${i}">${a.label}</button>`).join('');
   acts.forEach((a, i) => $('act' + i).onclick = a.go);
   const liveOn = G.phase === 'fill' && !mine;
-  $('live').classList.toggle('on', liveOn); $('die').style.display = liveOn ? 'none' : '';
+  $('live').classList.toggle('on', liveOn); $('tray').style.display = liveOn ? 'none' : '';
   if (liveOn) { const bi = G.fill.bi, r = G.draft ? G.draft.r : G.fill.r; $('liveT').innerHTML = `${p.name} · ${bi + 1}마디 (화음 ${PROG[bi]})`; $('liveS').innerHTML = oneBarSVG(G.draft || { r, notes: RHY[r].map(() => null) }, bi); }
   // 내 차례 창 열기/닫기
   const key = G.gid + ':' + G.pseq, wait = Date.now() < stampUntil;
   if (wait) { clearTimeout(rtT); rtT = setTimeout(() => G && renderTurn(), stampUntil - Date.now() + 60); }
   if (G.phase === 'fill' && mine) {
     if ((!F || F.key !== key) && !wait) {
-      const f = G.fill, title = f.teacher ? (NET.on ? `🔑 황금열쇠! ${p.name}의 ${f.bi + 1}마디` : `🔑 선생님 찬스! ${p.name}의 ${f.bi + 1}마디`) : `<span class="dot" style="background:${p.color};vertical-align:-3px"></span> ${p.name} · 리듬꼴 ${f.r}번`;
+      const f = G.fill, title = f.teacher ? `🔑 황금열쇠! ${p.name}의 ${f.bi + 1}마디` : `<span class="dot" style="background:${p.color};vertical-align:-3px"></span> ${p.name} · 리듬꼴 ${f.r}번`;
       openFill(p.bars.slice(), f.bi, f.r, f.teacher, title, (r, notes) => act({ t: 'fill', r, notes }));
-      F.key = key; if (NET.on) F.onDraft = (r, notes) => act({ t: 'draft', r, notes });
+      F.key = key; if (NET.on) F.onDraft = (r, notes) => act({ t: 'draft', r, notes }); if (NET.on && f.teacher) drawFill();
     }
   } else if (F && F.key) { $('fill').classList.remove('on'); F = null; }
   if ((G.phase === 'attack' || G.phase === 'swap') && mine) {
@@ -861,8 +961,10 @@ async function soloRoll() {
 
 buildSetup();
 { const rb = $('rollBtn'); let gT = null;
-  rb.addEventListener('pointerdown', () => { let g = 0; clearInterval(gT); gT = setInterval(() => { g = (g + 5) % 105; rb.style.setProperty('--g', g); }, 30); });
-  rb.addEventListener('click', () => { clearInterval(gT); rb.style.setProperty('--g', 0); rb.classList.remove('on'); act({ t: 'roll' }); }); }
+  rb.addEventListener('pointerdown', () => { let g = 0, d = 4; clearInterval(gT); rb.classList.add('hold'); gT = setInterval(() => { g += d; if (g >= 100 || g <= 0) d = -d; rb.style.setProperty('--g', g); }, 25); });
+  const stop = () => { clearInterval(gT); rb.classList.remove('hold'); };
+  rb.addEventListener('pointerleave', stop); rb.addEventListener('pointercancel', stop);
+  rb.addEventListener('click', () => { stop(); rb.style.setProperty('--g', 0); rb.classList.remove('on'); act({ t: 'roll' }); }); }
 </script>
 </body>
 </html>
