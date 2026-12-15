@@ -249,7 +249,7 @@ body:has(#game.on) .homeBgm { display: none; }
   #keys button { min-width: 64px; height: 62px; font-size: 22px; }
   .btn { font-size: 17px; padding: 12px 16px; }
 }
-@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .dice::before, .confetti, .hf, .td { animation: none !important; } }
 
 /* 주사위 받침 */
 #tray { position: relative; width: 196px; height: 196px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 50% 42%, #343a92 0%, #1a1f5c 58%, #0b0d2e 100%); border: 6px solid #ffcc33; box-shadow: 0 0 0 4px #b07800, inset 0 12px 26px rgba(0,0,0,.65), 0 16px 26px rgba(0,0,0,.55), 0 0 46px rgba(255,204,51,.5); }
