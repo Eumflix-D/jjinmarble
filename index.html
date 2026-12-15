@@ -200,7 +200,7 @@ body:has(#game.on) .homeBgm { display: none; }
 @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
 
 /* 세로 화면 (폰) */
-@media (max-aspect-ratio: 1/1) {
+@media (max-aspect-ratio: 4/3), (max-width: 900px) {
   :root { --tilt: 10deg; }
   #game { height: auto; min-height: 100vh; overflow: visible; display: none; padding-bottom: 190px; }
   #game.on { display: flex; flex-direction: column; align-items: stretch; gap: 12px; padding-top: 10px; }
@@ -237,6 +237,11 @@ body:has(#game.on) .homeBgm { display: none; }
 #tray { position: relative; width: 196px; height: 196px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 50% 42%, #343a92 0%, #1a1f5c 58%, #0b0d2e 100%); border: 6px solid #ffcc33; box-shadow: 0 0 0 4px #b07800, inset 0 12px 26px rgba(0,0,0,.65), 0 16px 26px rgba(0,0,0,.55), 0 0 46px rgba(255,204,51,.5); }
 #tray::after { content: ''; position: absolute; left: 22%; right: 22%; bottom: 17%; height: 13%; border-radius: 50%; background: rgba(0,0,0,.6); filter: blur(5px); }
 #tray .dice { z-index: 1; }
+#tray { display: none; }
+#tray.show { display: grid; animation: trIn .35s cubic-bezier(.2,1.5,.4,1); }
+#tray.out { animation: trOut .35s ease-in forwards; }
+@keyframes trIn { from { transform: scale(.3); opacity: 0; } }
+@keyframes trOut { to { transform: scale(.3); opacity: 0; } }
 #banner.pop { animation: bpop .7s cubic-bezier(.2,1.6,.4,1); }
 @keyframes bpopM { 0% { transform: scale(.85); } 60% { transform: scale(1.04); box-shadow: 0 0 30px 6px rgba(255,204,51,.8); } 100% { transform: none; } }
 @keyframes bpop { 0% { transform: translateX(-50%) scale(.6); } 60% { transform: translateX(-50%) scale(1.12); box-shadow: 0 0 30px 6px rgba(255,204,51,.8); } 100% { transform: translateX(-50%) scale(1); } }
@@ -308,6 +313,7 @@ body:has(#game.on) .homeBgm { display: none; }
 .td.d3 { right: 4%; animation: toss 1.8s 1.2s ease-in-out infinite; }
 @keyframes toss { 0%, 60%, 100% { transform: translateY(40%) rotate(0); } 30% { transform: translateY(-90%) rotate(270deg); } }
 @media (max-width: 600px) { .hf { height: 17vh; } .hf.hr img { margin-left: -12px; } .td { width: 24px; height: 24px; } }
+@media (max-width: 1250px) and (min-width: 901px) and (min-aspect-ratio: 4/3) { #tools { top: 84px; right: auto; left: 50%; transform: translateX(-50%); } }
 </style>
 </head>
 <body>
@@ -789,7 +795,10 @@ async function runAnim(an) {
   const t = $('tok' + an.p), start = an.n ? (an.path[0] + 29) % 30 : null;
   if (an.n) {
     override = { p: an.p, pos: start }; placeTokens();
-    sfxRoll(); showFace($('die'), an.n, true); dieFx($('die'), an.n); await wait(1150);
+    const tr = $('tray'); clearTimeout(tr.t); tr.classList.remove('out'); tr.classList.add('show');
+    sfxRoll(); showFace($('die'), an.n, true); dieFx($('die'), an.n);
+    tr.t = setTimeout(() => { tr.classList.add('out'); tr.t = setTimeout(() => tr.classList.remove('show', 'out'), 360); }, 3300);
+    await wait(1150);
     for (const pos of an.path) { await wait(260); override = { p: an.p, pos }; placeTokens(); t.classList.remove('hop'); void t.offsetWidth; t.classList.add('hop'); sfx('step'); }
   } else if (t && an.fly) {
     override = { p: an.p, pos: an.from }; placeTokens();
@@ -845,7 +854,7 @@ function renderTurn() {
   $('acts').innerHTML = acts.map((a, i) => `<button class="btn ${a.cls || ''}" id="act${i}">${a.label}</button>`).join('');
   acts.forEach((a, i) => $('act' + i).onclick = a.go);
   const liveOn = G.phase === 'fill' && !mine;
-  $('live').classList.toggle('on', liveOn); $('tray').style.display = liveOn ? 'none' : '';
+  $('live').classList.toggle('on', liveOn); 
   if (liveOn) { const bi = G.fill.bi, r = G.draft ? G.draft.r : G.fill.r; $('liveT').innerHTML = `${p.name} · ${bi + 1}마디 (화음 ${PROG[bi]})`; $('liveS').innerHTML = oneBarSVG(G.draft || { r, notes: RHY[r].map(() => null) }, bi); }
   // 내 차례 창 열기/닫기
   const key = G.gid + ':' + G.pseq, wait = Date.now() < stampUntil;
