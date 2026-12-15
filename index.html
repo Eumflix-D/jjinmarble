@@ -429,6 +429,7 @@ body:has(#game.on) .homeBgm { display: none; }
 </div>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://unpkg.com/mqtt@5.17.0/dist/mqtt.min.js"></script>
 <script>
 // ───────── 기본 자료 ─────────
 const PROG = ['I', 'ii', 'IV', 'V', 'iii', 'vi', 'V', 'I'];
@@ -883,7 +884,7 @@ function results() {
   ask('게임 결과', '이름을 누르면 악보를 크게 보고 들을 수 있어요.', order.map(o => ({ label: `${o.p.rank ? o.p.rank + '등' : '-'} ${o.p.name}`, small: `${o.p.bars.slice(0, 7).filter(Boolean).length}/7마디`, color: o.p.color, go: () => openBig(o.i) })).concat([{ label: '처음으로', go: leave }]));
 }
 function endGame() { if (!G) return go('home'); act({ t: 'end' }); }
-function leave() { clearInterval(NET.beat); const pr = NET.peer; NET.on = false; NET.peer = null; try { pr && pr.destroy(); } catch (e) {} NET.lostShown = false; $('ask').classList.remove('on'); NET.peer = null; NET.conns = []; G = null; builtGid = 0; go('home'); }
+function leave() { clearInterval(NET.beat); NET.on = false; endRelays(); try { !NET.host && NET.hostConn && NET.hostConn.close(); } catch (e) {} const pr = NET.peer; NET.on = false; NET.peer = null; try { pr && pr.destroy(); } catch (e) {} NET.lostShown = false; $('ask').classList.remove('on'); NET.peer = null; NET.conns = []; G = null; builtGid = 0; go('home'); }
 let bigBars = null;
 function openBig(i, play) {
   const p = G.ps[i]; bigBars = p.bars; $('bigTitle').innerHTML = `<span class="dot" style="background:${p.color};vertical-align:-3px"></span> ${p.name}의 악보`;
@@ -895,6 +896,20 @@ function celebrate() { sfx('win'); for (let i = 0; i < 70; i++) { const c = docu
 
 // ───────── 온라인 같이 하기 (PeerJS: 방장 기기가 게임을 돌리고 친구 기기는 화면을 받음) ─────────
 const PID = code => 'eumflix-jjinmarble-' + code;
+// 기기끼리 바로 연결이 안 될 때(다른 와이파이·폰 데이터) 쓰는 공개 중계(MQTT). 키 필요 없음.
+const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+const TOP = code => 'eumflix/jjinmarble/v1/' + code;
+function hostRelay(code) {
+  if (!window.mqtt) return; NET.vconns = {};
+  NET.relays = BROKERS.map(url => { let c; try { c = mqtt.connect(url, { reconnectPeriod: 4000, connectTimeout: 10000 }); } catch (e) { return null; }
+    c.on('connect', () => c.subscribe(TOP(code) + '/up'));
+    c.on('message', (t, buf) => { let m; try { m = JSON.parse(buf.toString()); } catch (e) { return; } if (!m || typeof m.cid !== 'string' || !m.d) return;
+      let conn = NET.vconns[m.cid];
+      if (!conn) { if (m.d.k !== 'hello') return; conn = NET.vconns[m.cid] = { open: true, relay: true, send: d => { try { c.publish(TOP(code) + '/down/' + m.cid, JSON.stringify(d)); } catch (e) {} }, close() { this.open = false; delete NET.vconns[m.cid]; } }; }
+      hostData(conn, m.d); });
+    c.on('error', () => {}); return c; }).filter(Boolean);
+}
+function endRelays() { (NET.relays || []).forEach(c => { try { c.end(true); } catch (e) {} }); NET.relays = null; NET.vconns = {}; }
 function netStatus(t) { $('netMsg').innerHTML = t; }
 function myName() { return ($('myName').value.trim() || '친구').slice(0, 8); }
 function makeRoom() {
@@ -903,7 +918,7 @@ function makeRoom() {
   const peer = new Peer(PID(code), { debug: 0 });
   peer.on('open', () => {
     Object.assign(NET, { on: true, host: true, me: 0, peer, code, conns: [], lobby: [{ name: myName(), off: false }] });
-    lobbyShow();
+    hostRelay(code); lobbyShow();
     NET.beat = setInterval(() => { const now = Date.now(); NET.conns.slice().forEach(c => { try { c.send({ k: 'ping' }); } catch (e) {} if (now - (c.seen || now) > 10000) hostLost(c); }); }, 3000);
   });
   peer.on('error', e => { if (e.type === 'unavailable-id') { peer.destroy(); makeRoom(); } else netStatus('연결 오류: ' + esc(e.type)); });
@@ -941,26 +956,51 @@ function lobbyShow() {
 }
 function startOnline() { if (!NET.host || NET.lobby.length < 2) return; G = newGame(NET.lobby.map(p => p.name)); beginTurn(); push(); }
 function joinRoom() {
-  if (!window.Peer) return netStatus('연결 도구를 못 불러왔어요. 인터넷 연결을 확인해 주세요.');
+  if (!window.Peer && !window.mqtt) return netStatus('연결 도구를 못 불러왔어요. 인터넷 연결을 확인해 주세요.');
   const code = $('joinCode').value.trim(); if (!/^\d{4}$/.test(code)) return netStatus('방 코드 숫자 4개를 넣어 주세요.');
   netStatus('방에 들어가는 중…');
-  const peer = new Peer({ debug: 0 });
-  const fail = setTimeout(() => netStatus('연결이 안 돼요. 코드를 다시 확인하거나, 같은 와이파이인지 확인해 주세요.'), 12000);
-  peer.on('open', () => {
-    const conn = peer.connect(PID(code), { reliable: true, serialization: 'json' });
-    conn.on('open', () => { clearTimeout(fail); Object.assign(NET, { on: true, host: false, peer, hostConn: conn, code, seen: Date.now() }); conn.send({ k: 'hello', name: myName() });
-      NET.beat = setInterval(() => { try { conn.send({ k: 'ping' }); } catch (e) {} if (Date.now() - NET.seen > 12000) { clearInterval(NET.beat); conn.close(); lostHost(); } }, 3000); });
-    conn.on('data', d => {
-      NET.seen = Date.now();
-      if (d.k === 'you') { NET.me = d.idx; }
-      else if (d.k === 'lobby') { NET.lobby = d.list; lobbyShow(); }
-      else if (d.k === 'state') { G = d.G; show(); }
-      else if (d.k === 'full') { clearTimeout(fail); netStatus(esc(d.why)); peer.destroy(); }
+  let joined = false, peer = null, relayTried = false, noRoom = 0;
+  const onData = d => {
+    NET.seen = Date.now();
+    if (d.k === 'you') { NET.me = d.idx; }
+    else if (d.k === 'lobby') { NET.lobby = d.list; lobbyShow(); }
+    else if (d.k === 'state') { G = d.G; show(); }
+    else if (d.k === 'full') { clearTimeout(fail); netStatus(esc(d.why)); try { NET.hostConn && NET.hostConn.close(); } catch (e) {} }
+  };
+  const begin = (conn, how) => {
+    if (joined) { try { conn.close(); } catch (e) {} return false; }
+    joined = true; clearTimeout(fail); clearTimeout(relayT);
+    Object.assign(NET, { on: true, host: false, peer, hostConn: conn, code, seen: Date.now(), via: how }); conn.send({ k: 'hello', name: myName() });
+    NET.beat = setInterval(() => { try { conn.send({ k: 'ping' }); } catch (e) {} if (Date.now() - NET.seen > 15000) { clearInterval(NET.beat); try { conn.close(); } catch (e) {} lostHost(); } }, 3000);
+    return true;
+  };
+  const relay = () => {
+    if (joined || relayTried || !window.mqtt) return; relayTried = true; netStatus('다른 길로 연결하는 중… (최대 15초)');
+    const cid = Math.random().toString(36).slice(2, 10);
+    BROKERS.forEach(url => { let c; try { c = mqtt.connect(url, { reconnectPeriod: 4000, connectTimeout: 10000 }); } catch (e) { return; }
+      c.on('error', () => {});
+      c.on('connect', () => { if (joined && NET.hostConn && NET.hostConn.mq !== c) { c.end(true); return; }
+        c.subscribe(TOP(code) + '/down/' + cid, () => {
+          if (joined) return;
+          const conn = { mq: c, open: true, send: d => { try { c.publish(TOP(code) + '/up', JSON.stringify({ cid, d })); } catch (e) {} }, close() { this.open = false; try { c.end(true); } catch (e) {} } };
+          c.on('message', (t, buf) => { if (NET.hostConn !== conn) return; let d; try { d = JSON.parse(buf.toString()); } catch (e) { return; } onData(d); });
+          if (!begin(conn, 'relay')) return;
+          NET.waitYou = setTimeout(() => { if (NET.me < 0 && !NET.lobby.length && !G) { netStatus('그 코드의 방이 없어요. 코드를 다시 확인해 주세요.'); leaveQuiet(); } }, 9000);
+        }); }); });
+  };
+  NET.me = -1; NET.lobby = [];
+  const relayT = setTimeout(relay, 5000);
+  const fail = setTimeout(() => { if (!joined) netStatus('연결이 안 돼요. 방 코드를 다시 확인하고, 인터넷이 되는지 확인해 주세요.'); }, 25000);
+  if (window.Peer) {
+    peer = new Peer({ debug: 0 });
+    peer.on('open', () => {
+      const conn = peer.connect(PID(code), { reliable: true, serialization: 'json' });
+      conn.on('open', () => { if (begin(conn, 'p2p')) { conn.on('data', onData); conn.on('close', lostHost); } });
     });
-    conn.on('close', lostHost);
-  });
-  peer.on('error', e => { clearTimeout(fail); netStatus(e.type === 'peer-unavailable' ? '그 코드의 방이 없어요. 코드를 다시 확인해 주세요.' : '연결 오류: ' + esc(e.type)); });
+    peer.on('error', e => { if (e.type === 'peer-unavailable') { noRoom++; relay(); } else relay(); });
+  } else relay();
 }
+function leaveQuiet() { clearInterval(NET.beat); try { NET.hostConn && NET.hostConn.close(); } catch (e) {} try { NET.peer && NET.peer.destroy(); } catch (e) {} Object.assign(NET, { on: false, peer: null, hostConn: null }); }
 function lostHost() {
   if (!NET.on || NET.host || NET.lostShown) return; NET.lostShown = true; clearInterval(NET.beat);
   if (G) { G = null; builtGid = 0; ask('연결이 끊겼어요', '방장 기기와 연결이 끊어졌어요. <b>같은 이름</b>으로 같은 방 코드에 다시 들어오면 이어서 할 수 있어요.', [{ label: '다시 들어가기', go: () => { leave(); openOnline(); $('joinCode').value = NET.code; } }, { label: '처음으로', go: leave }]); }
