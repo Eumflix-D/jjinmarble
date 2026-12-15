@@ -282,6 +282,16 @@ body:has(#game.on) .homeBgm { display: none; }
 #evt.on { display: grid; }
 .evc.idice .dd { display: flex; gap: 46px; justify-content: center; padding: 26px 30px 18px; }
 .evc.idice .dice { width: 110px; height: 110px; }
+.evc.order { width: min(860px, 94vw); }
+.evc.order .od { display: flex; gap: 18px; justify-content: center; padding: 10px 6px 6px; }
+.oc { flex: 1; max-width: 190px; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 8px 10px; border-radius: 18px; border: 4px solid var(--c); background: #fff; position: relative; }
+.oc img { width: 56px; height: 56px; border-radius: 50%; border: 3px solid var(--c); object-fit: cover; }
+.oc b { font-family: GB; font-size: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.evc.order .dice { width: 96px; height: 96px; margin: 14px 0 6px; }
+.oc .ov { font-family: GB; font-size: 22px; min-height: 26px; color: var(--ink); }
+.oc .orank { position: absolute; top: -16px; right: -10px; font-family: GB; font-size: 20px; background: #ff3b3b; color: #fff; padding: 5px 12px 3px; border-radius: 14px; transform: scale(0); transition: transform .35s cubic-bezier(.2,1.6,.4,1); }
+.oc.ranked .orank { transform: scale(1) rotate(8deg); }
+@media (max-width: 700px) { .evc.order .od { gap: 8px; } .evc.order .dice { transform: scale(.6); margin: -6px 0 -14px; } .oc b { font-size: 14px; } .oc img { width: 40px; height: 40px; } }
 .evc.idice .evf { font-size: 26px; font-family: GB; text-align: center; }
 .evc.idice .evf.ok { color: #0f9d58; } .evc.idice .evf.no { color: #8a5a00; }
 .evc.idice .evf.pop { animation: trIn .4s cubic-bezier(.2,1.5,.4,1); }
@@ -690,12 +700,12 @@ function buildSetup() {
   $('names').innerHTML = Array.from({ length: nPlayers }, (_, i) => `<label><img src="img/av${i + 1}.png" alt="" style="border-color:${COLORS[i]}"><input value="${esc(old[i] || '')}" placeholder="${i + 1}모둠" maxlength="8"></label>`).join('');
 }
 function newGame(names) {
-  return { gid: Date.now(), ps: names.map((n, i) => ({ name: esc(n), color: COLORS[i], pos: 0, bars: emptyBars(), skip: 0, space: false, rank: 0, off: false })), turn: 0, phase: 'roll', pseq: 0, msg: '', ranks: [], anim: { seq: 0 }, fx: { seq: 0 }, fill: null, draft: null, targets: [], final: false, justDone: false };
+  return { gid: Date.now(), ps: names.map((n, i) => ({ name: esc(n), color: COLORS[i], pos: 0, bars: emptyBars(), skip: 0, space: false, rank: 0, off: false })), turn: 0, phase: 'roll', pseq: 0, msg: '', ranks: [], order: names.map((n, i) => i), anim: { seq: 0 }, fx: { seq: 0 }, fill: null, draft: null, targets: [], final: false, justDone: false };
 }
 function startGame() {
   NET.on = false;
   const names = [...document.querySelectorAll('#names input')].map((x, i) => x.value.trim() || (i + 1) + '모둠');
-  G = newGame(names); beginTurn(); show();
+  G = newGame(names); setPhase('order'); show();
 }
 function cur() { return G.ps[G.turn]; }
 function canAct() { return !NET.on || G.turn === NET.me || (NET.host && G.ps[G.turn].off); }
@@ -712,7 +722,8 @@ function beginTurn() {
 }
 function nextTurn() {
   if (G.ps.every(q => q.rank)) { setPhase('done'); return; }
-  do { G.turn = (G.turn + 1) % G.ps.length; } while (G.ps[G.turn].rank);
+  const od = G.order || G.ps.map((q, i) => i); let k = od.indexOf(G.turn);
+  do { k = (k + 1) % od.length; G.turn = od[k]; } while (G.ps[G.turn].rank);
   beginTurn();
 }
 function land() {
@@ -732,6 +743,11 @@ function land() {
     G.targets = G.ps.map((q, i) => i).filter(i => i !== G.turn && !G.ps[i].rank);
     G.msg = '🔄 <b>교환</b> 칸! 원하면 상대와 악보를 통째로 바꿀 수 있어요.'; setPhase('swap');
   }
+}
+function rollOrder(ids, rolls) {
+  ids.forEach(i => rolls[i].push(1 + rnd(6)));
+  const vs = [...new Set(ids.map(i => rolls[i][rolls[i].length - 1]))].sort((a, b) => b - a);
+  return vs.flatMap(v => { const g = ids.filter(i => rolls[i][rolls[i].length - 1] === v); return g.length > 1 ? rollOrder(g, rolls) : g; });
 }
 function afterFill() {
   const p = cur();
@@ -753,6 +769,13 @@ function apply(a, from) {
   if (a.t === 'end') { if (from === NET.me || !NET.on) { setPhase('done'); push(); } return; }
   if (!allowed) return;
   if (a.t === 'draft') { if (G.phase === 'fill' && RHY[a.r] && Array.isArray(a.notes)) { G.draft = { r: a.r, notes: a.notes.slice(0, 8).map(m => Number.isInteger(m) ? m : null) }; push(); } return; }
+  if (a.t === 'roll' && G.phase === 'order') {
+    const rolls = G.ps.map(() => []), order = rollOrder(G.ps.map((q, i) => i), rolls), rounds = Math.max(...rolls.map(r => r.length));
+    fx(null, null, { type: 'order', rolls, order, ps: G.ps.map(q => ({ name: q.name, color: q.color })) });
+    G.msg = '🎲 순서를 정하고 있어요…'; setPhase('ordering'); push();
+    const ps = G.pseq; setTimeout(() => { if (G && G.pseq === ps) { G.order = order; G.turn = order[0]; fx('good'); beginTurn(); push(); } }, 3300 + (rounds - 1) * 2300);
+    return;
+  }
   if (a.t === 'roll' && G.phase === 'iroll') {
     const d1 = 1 + rnd(6), d2 = 1 + rnd(6), dbl = d1 === d2;
     fx(null, null, { type: 'idice', d1, d2, dbl, name: p.name });
@@ -816,6 +839,20 @@ let stampUntil = 0, rtT = null;
 function playEv(ev) {
   const box = $('evt'), close = ms => { clearTimeout(box.t); box.t = setTimeout(() => { box.classList.remove('on'); box.innerHTML = ''; }, ms); };
   if (ev.type === 'shine') { const t = $('tok' + ev.p); if (t) { t.classList.remove('shine'); void t.offsetWidth; t.classList.add('shine'); setTimeout(() => t.classList.remove('shine'), 2200); } return; }
+  if (ev.type === 'order') {
+    const n = ev.ps.length, rounds = Math.max(...ev.rolls.map(r => r.length));
+    box.innerHTML = `<div class="evc idice order"><div class="evh">🎲 누가 먼저 할까요? 높은 수가 먼저!</div><div class="od">${ev.ps.map((p, i) => `<div class="oc" id="oc${i}" style="--c:${p.color}"><img src="img/av${i + 1}.png" alt=""><b>${p.name}</b><div class="dice" id="od${i}"></div><span class="ov"></span><span class="orank"></span></div>`).join('')}</div><div class="evf" style="opacity:0"></div></div>`;
+    box.classList.add('on'); const f = box.querySelector('.evf');
+    const throwRound = r => { const who = ev.rolls.map((x, i) => i).filter(i => ev.rolls[i].length > r);
+      if (r) { f.textContent = '동점! 같은 수끼리 한 번 더!'; f.style.opacity = 1; f.classList.remove('pop'); void f.offsetWidth; f.classList.add('pop'); }
+      who.forEach((i, k) => { const d = $('od' + i); if (!d) return; d.classList.remove('throw'); void d.offsetWidth; d.style.setProperty('--d', '1.5s'); d.style.animationDelay = k * .06 + 's'; d.classList.add('throw'); showFace(d, ev.rolls[i][r], true, 1.4, 3); $('oc' + i).querySelector('.ov').textContent = ''; });
+      throwSfx(1.5);
+      setTimeout(() => who.forEach(i => { const c = $('oc' + i); if (c) c.querySelector('.ov').textContent = ev.rolls[i].slice(0, r + 1).join(' → '); }), 1550); };
+    for (let r = 0; r < rounds; r++) setTimeout(() => throwRound(r), r * 2300);
+    setTimeout(() => { ev.order.forEach((i, k) => { const c = $('oc' + i); if (c) { c.querySelector('.orank').textContent = (k + 1) + '번째'; c.classList.add('ranked'); } }); f.textContent = '이 순서대로 시작해요!'; f.style.opacity = 1; f.classList.remove('pop'); void f.offsetWidth; f.classList.add('pop'); sfx('win'); }, (rounds - 1) * 2300 + 1750);
+    ev.ps.forEach((p, i) => initDie($('od' + i)));
+    close(3200 + (rounds - 1) * 2300); return;
+  }
   if (ev.type === 'idice') {
     box.innerHTML = `<div class="evc idice"><div class="evh">🏝 ${ev.name}의 무인도 탈출 도전!</div><div class="dd"><div class="dice" id="dd1"></div><div class="dice" id="dd2"></div></div><div class="evf ${ev.dbl ? 'ok' : 'no'}" style="opacity:0">${ev.dbl ? '더블! 탈출 성공! 🎉' : '아쉽다… 더블이 아니에요'}</div></div>`;
     box.classList.add('on'); const a = $('dd1'), b = $('dd2'); initDie(a); initDie(b); void a.offsetWidth; [a, b].forEach(x => { x.style.setProperty('--d', '1.8s'); x.classList.add('throw'); }); b.style.animationDelay = '.08s'; throwSfx(1.8); showFace(a, ev.d1, true, 1.6, 3); showFace(b, ev.d2, true, 1.7, 3);
@@ -868,13 +905,22 @@ function placeTokens() {
   const pick = G.phase === 'space' && canAct();
   document.querySelectorAll('.cell').forEach(c => c.classList.toggle('pick', pick));
 }
+let orderKey = '';
 function renderPlayers() {
+  const od = G.order || G.ps.map((q, i) => i), ok = G.gid + ':' + od.join(','), moved = orderKey && orderKey.split(':')[0] == G.gid && orderKey !== ok;
+  const before = {}; if (moved) document.querySelectorAll('#panels .pp').forEach(el => before[el.dataset.i] = el.getBoundingClientRect());
+  orderKey = ok;
   $('panels').innerHTML = G.ps.map((p, i) => {
     const done7 = p.bars.slice(0, 7), cnt = done7.filter(Boolean).length, nowBi = p.rank ? -1 : (G.phase === 'fill' && i === G.turn ? G.fill.bi : nextBar(p.bars));
     const st = p.rank ? '🎉 악보 완성!' : p.skip ? `🏝 무인도 · ${p.skip}번 쉼` : p.space ? '🚀 우주여행 대기' : `${cnt}/7마디 완성`;
     const tag = (NET.on && i === NET.me ? '<small>(나)</small>' : '') + (p.off ? '<small>연결 끊김</small>' : '');
-    return `<div class="pp p${i} ${i === G.turn && G.phase !== 'done' ? 'turn' : ''} ${p.off ? 'off' : ''}" style="--c:${p.color}" onclick="openBig(${i})" title="악보 크게 보기"><img class="av" src="img/av${i + 1}.png" alt="" style="border-color:${p.color}"><div style="flex:1"><div class="nm">${p.name}${tag}</div><div class="st">${st}</div><div class="prog">${done7.map((b, k) => `<i class="${b ? 'on' : ''} ${k === nowBi ? 'now' : ''}"></i>`).join('')}</div></div>${p.rank ? `<span class="rank">${p.rank}등</span>` : ''}</div>`;
+    const slot = od.indexOf(i);
+    return `<div class="pp p${slot} ${i === G.turn && G.phase !== 'done' && G.phase !== 'order' && G.phase !== 'ordering' ? 'turn' : ''} ${p.off ? 'off' : ''}" data-i="${i}" style="--c:${p.color};order:${slot}" onclick="openBig(${i})" title="악보 크게 보기"><img class="av" src="img/av${i + 1}.png" alt="" style="border-color:${p.color}"><div style="flex:1"><div class="nm">${p.name}${tag}</div><div class="st">${st}</div><div class="prog">${done7.map((b, k) => `<i class="${b ? 'on' : ''} ${k === nowBi ? 'now' : ''}"></i>`).join('')}</div></div>${p.rank ? `<span class="rank">${p.rank}등</span>` : ''}</div>`;
   }).join('');
+  if (moved) document.querySelectorAll('#panels .pp').forEach(el => { const b = before[el.dataset.i], a = el.getBoundingClientRect(); if (!b) return;
+    el.style.transition = 'none'; el.style.transform = `translate(${b.left - a.left}px,${b.top - a.top}px)`; void el.offsetWidth;
+    el.style.transition = 'transform .7s cubic-bezier(.5,-0.3,.3,1.3)'; el.style.transform = ''; setTimeout(() => { el.style.transition = ''; }, 750); });
+  if (moved) sfxWhoosh();
 }
 function oneBarSVG(bar, bi) {
   const sp = 14, W = 560, y0 = sp * 3.2, x0 = 8, head = sp * 4, mw = W - x0 - head - 8;
@@ -887,10 +933,12 @@ function oneBarSVG(bar, bi) {
 function renderTurn() {
   const p = cur(), mine = canAct(), who = NET.on && G.turn === NET.me ? '내' : `${p.name}`;
   $('bAv').src = `img/av${G.turn + 1}.png`; $('bAv').style.borderColor = p.color;
-  $('turnName').innerHTML = G.phase === 'done' ? '게임 끝!' : `${who} 차례`;
+  $('turnName').innerHTML = G.phase === 'done' ? '게임 끝!' : G.phase === 'order' || G.phase === 'ordering' ? '누가 먼저?' : `${who} 차례`;
   let msg = G.msg, acts = [];
   const next = { label: '다음 사람', go: () => act({ t: 'next' }) };
   switch (G.phase) {
+    case 'order': msg = mine ? '🎲 누가 먼저 할까요? 노란 버튼을 눌러 <b>순서 정하기 주사위</b>를 굴려요. <b>높은 수</b>가 먼저!' : '🎲 순서 정하기 주사위를 기다려요…'; break;
+    case 'ordering': msg = '🎲 순서를 정하고 있어요…'; break;
     case 'iroll': msg = mine ? `🏝 무인도 탈출 도전! 주사위 <b>2개</b>를 굴려 <b>같은 수(더블)</b>가 나오면 바로 나가요. (남은 쉼 ${p.skip}번)` : `🏝 ${p.name}이(가) 무인도 탈출에 도전해요! 더블이 나올까?`; break;
     case 'roll': msg = mine ? '아래 노란 버튼을 꾹 눌렀다 떼서 주사위를 굴려요!' : `${p.name}이(가) 주사위를 굴릴 차례예요.`; break;
     case 'space': msg = mine ? '🚀 우주여행 출발! 게임판에서 <b>가고 싶은 칸</b>을 눌러요.' : `🚀 ${p.name}이(가) 날아갈 칸을 고르는 중이에요.`; break;
@@ -900,7 +948,7 @@ function renderTurn() {
   }
   $('msg').innerHTML = msg;
   const tk = G.gid + ':' + G.turn; if (G.phase === 'roll' && tk !== lastTurnKey) { lastTurnKey = tk; const b = $('banner'); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); } if (G.phase !== 'roll') lastTurnKey = '';
-  $('rollBtn').classList.toggle('on', (G.phase === 'roll' || G.phase === 'iroll') && mine);
+  $('rollBtn').classList.toggle('on', (G.phase === 'roll' || G.phase === 'iroll' || G.phase === 'order') && mine);
   $('acts').innerHTML = acts.map((a, i) => `<button class="btn ${a.cls || ''}" id="act${i}">${a.label}</button>`).join('');
   acts.forEach((a, i) => $('act' + i).onclick = a.go);
   const liveOn = G.phase === 'fill' && !mine;
@@ -1006,7 +1054,7 @@ function lobbyShow() {
     netStatus((NET.lobby.length < 2 ? '친구에게 방 코드를 알려 주세요. 2명부터 시작할 수 있어요.' : `${NET.lobby.length}명이 모였어요. 준비되면 시작!`) + `<br><small>연결 준비: 직접 ${pk ? '✅' : '❌'} · 중계 ${rc ? '✅' : '❌'} (${rc}/2) · 이 화면을 켜 두세요</small>`); NET.conns.forEach(c => { try { c.send({ k: 'lobby', list: NET.lobby }); } catch (e) {} }); }
   else { $('startOnline').style.display = 'none'; netStatus('방장이 시작하기를 기다리는 중이에요…'); }
 }
-function startOnline() { if (!NET.host || NET.lobby.length < 2) return; G = newGame(NET.lobby.map(p => p.name)); beginTurn(); push(); }
+function startOnline() { if (!NET.host || NET.lobby.length < 2) return; G = newGame(NET.lobby.map(p => p.name)); setPhase('order'); push(); }
 function joinRoom() {
   if (!window.Peer && !window.mqtt) return netStatus('연결 도구를 못 불러왔어요. 인터넷 연결을 확인해 주세요.');
   const code = $('joinCode').value.trim(); if (!/^\d{4}$/.test(code)) return netStatus('방 코드 숫자 4개를 넣어 주세요.');
