@@ -291,6 +291,22 @@ body:has(#game.on) .homeBgm { display: none; }
 @keyframes launch { 0% { transform: translateY(0); } 18% { transform: translateY(8%) scale(1.05, .92); } 100% { transform: translateY(-460%) scale(.7); opacity: 0; } }
 .tk.landing .bob { animation: landing .85s cubic-bezier(.2,.9,.3,1.25); }
 @keyframes landing { 0% { transform: translateY(-460%) scale(.7); opacity: 0; } 25% { opacity: 1; } 100% { transform: none; opacity: 1; } }
+
+.trow { display: flex; align-items: flex-end; justify-content: center; gap: 6px; }
+.hf { position: relative; display: flex; align-items: flex-end; height: min(200px, 22vh); }
+.hf img { height: 100%; filter: drop-shadow(0 8px 10px rgba(0,0,0,.5)); }
+.hf.hl img { animation: hfHop 1.8s ease-in-out infinite; }
+.hf.hr img { height: 88%; margin-left: -18px; }
+.hf.hr img:first-child { animation: hfHop 1.8s .6s ease-in-out infinite; }
+.hf.hr img:nth-child(2) { animation: hfHop 1.8s 1.2s ease-in-out infinite; }
+@keyframes hfHop { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-10%) rotate(-3deg); } }
+.td { position: absolute; width: 34px; height: 34px; top: 0; filter: drop-shadow(0 4px 3px rgba(0,0,0,.45)); }
+.td svg { width: 100%; height: 100%; display: block; }
+.td.d1 { right: -6px; animation: toss 1.8s ease-in-out infinite; }
+.td.d2 { left: 10%; animation: toss 1.8s .6s ease-in-out infinite; }
+.td.d3 { right: 4%; animation: toss 1.8s 1.2s ease-in-out infinite; }
+@keyframes toss { 0%, 60%, 100% { transform: translateY(40%) rotate(0); } 30% { transform: translateY(-90%) rotate(270deg); } }
+@media (max-width: 600px) { .hf { height: 17vh; } .hf.hr img { margin-left: -12px; } .td { width: 24px; height: 24px; } }
 </style>
 </head>
 <body>
@@ -298,7 +314,7 @@ body:has(#game.on) .homeBgm { display: none; }
 
 <button class="bgmBtn homeBgm" onclick="bgmToggle()">음악 끄기</button>
 <section id="home" class="screen on">
-  <img class="title" src="img/jjin_logo.png" alt="랜덤 작곡 게임 찐찐마블">
+  <div class="trow"><div class="hf hl"><img src="img/fig1.png" alt="두목"><span class="td d1"><svg viewBox="0 0 40 40"><rect x="3" y="3" width="34" height="34" rx="9" fill="#f0303c" stroke="#ffd23f" stroke-width="3"/><circle cx="12.5" cy="12.5" r="3.6" fill="#fff"/><circle cx="20" cy="20" r="3.6" fill="#ffd23f"/><circle cx="27.5" cy="27.5" r="3.6" fill="#fff"/></svg></span></div><img class="title" src="img/jjin_logo.png" alt="랜덤 작곡 게임 찐찐마블"><div class="hf hr"><img src="img/fig2.png" alt=""><img src="img/fig3.png" alt=""><span class="td d2"><svg viewBox="0 0 40 40"><rect x="3" y="3" width="34" height="34" rx="9" fill="#f0303c" stroke="#ffd23f" stroke-width="3"/><circle cx="12.5" cy="12.5" r="3.6" fill="#fff"/><circle cx="20" cy="20" r="3.6" fill="#ffd23f"/><circle cx="27.5" cy="27.5" r="3.6" fill="#fff"/></svg></span><span class="td d3"><svg viewBox="0 0 40 40"><rect x="3" y="3" width="34" height="34" rx="9" fill="#f0303c" stroke="#ffd23f" stroke-width="3"/><circle cx="12.5" cy="12.5" r="3.6" fill="#fff"/><circle cx="20" cy="20" r="3.6" fill="#ffd23f"/><circle cx="27.5" cy="27.5" r="3.6" fill="#fff"/></svg></span></div></div>
   <div class="hero"><img src="img/board.png" alt="찐찐마블 게임판"></div>
   <div class="modes">
     <button class="btn" onclick="go('setup')">모둠 게임<small>한 화면에서 2~4명이 함께</small></button>
@@ -515,11 +531,12 @@ function barNotes(bar, bx, mw, y0, sp, edit) {
 let AC = null;
 const BGM = new Audio('bgm.mp3'); BGM.loop = true; BGM.preload = 'auto'; const BGV = .32; BGM.volume = BGV;
 let bgmOn = localStorage.getItem('jjinBgm') !== '0', duckT = null;
-function bgmUI() { document.querySelectorAll('.bgmBtn').forEach(b => { b.textContent = bgmOn ? '음악 끄기' : '음악 켜기'; b.classList.toggle('off', !bgmOn); }); }
-function bgmToggle() { bgmOn = !bgmOn; localStorage.setItem('jjinBgm', bgmOn ? '1' : '0'); if (bgmOn) BGM.play().catch(() => {}); else BGM.pause(); bgmUI(); }
+function bgmUI() { const on = bgmOn && !BGM.paused; document.querySelectorAll('.bgmBtn').forEach(b => { b.textContent = on ? '음악 끄기' : '음악 켜기'; b.classList.toggle('off', !on); }); }
+function bgmToggle() { bgmOn = BGM.paused ? true : !bgmOn; localStorage.setItem('jjinBgm', bgmOn ? '1' : '0'); if (bgmOn) BGM.play().catch(() => {}); else BGM.pause(); bgmUI(); }
 function duck(sec) { clearTimeout(duckT); BGM.volume = .05; duckT = setTimeout(() => BGM.volume = BGV, sec * 1000 + 400); }
-addEventListener('pointerdown', () => { if (bgmOn && BGM.paused) BGM.play().catch(() => {}); }, true);
-addEventListener('DOMContentLoaded', bgmUI);
+addEventListener('pointerdown', e => { if (bgmOn && BGM.paused && !e.target.closest('.bgmBtn')) BGM.play().catch(() => {}); }, true);
+addEventListener('DOMContentLoaded', () => { bgmUI(); if (bgmOn) BGM.play().catch(() => {}); });
+BGM.addEventListener('play', bgmUI); BGM.addEventListener('pause', bgmUI);
 function ac() { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); return AC; }
 function tone(m, t, d, vol = .22) {
   const a = ac(), f = 440 * Math.pow(2, (m - 69) / 12), out = a.createGain();
