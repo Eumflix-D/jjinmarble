@@ -540,9 +540,9 @@ function barNotes(bar, bx, mw, y0, sp, edit) {
 let AC = null;
 const BGM = new Audio('bgm.mp3'); BGM.loop = true; BGM.preload = 'auto'; const BGV = .32; BGM.volume = BGV;
 let bgmOn = localStorage.getItem('jjinBgm') !== '0', duckT = null;
-function bgmUI() { const on = bgmOn && !BGM.paused; document.querySelectorAll('.bgmBtn').forEach(b => { b.textContent = on ? '음악 끄기' : '음악 켜기'; b.classList.toggle('off', !on); }); }
+function bgmUI() { const on = bgmOn && (!BGM.paused || BGM.ducked); document.querySelectorAll('.bgmBtn').forEach(b => { b.textContent = on ? '음악 끄기' : '음악 켜기'; b.classList.toggle('off', !on); }); }
 function bgmToggle() { bgmOn = BGM.paused ? true : !bgmOn; localStorage.setItem('jjinBgm', bgmOn ? '1' : '0'); if (bgmOn) BGM.play().catch(() => {}); else BGM.pause(); bgmUI(); }
-function duck(sec) { clearTimeout(duckT); BGM.volume = .05; duckT = setTimeout(() => BGM.volume = BGV, sec * 1000 + 400); }
+function duck(sec) { clearTimeout(duckT); const was = BGM.ducked || !BGM.paused; BGM.ducked = was; if (!BGM.paused) BGM.pause(); duckT = setTimeout(() => { BGM.ducked = false; if (was && bgmOn) BGM.play().catch(() => {}); bgmUI(); }, sec * 1000 + 500); }
 addEventListener('pointerdown', e => { if (bgmOn && BGM.paused && !e.target.closest('.bgmBtn')) BGM.play().catch(() => {}); }, true);
 addEventListener('DOMContentLoaded', () => { bgmUI(); if (bgmOn) BGM.play().catch(() => {}); });
 BGM.addEventListener('play', bgmUI); BGM.addEventListener('pause', bgmUI);
