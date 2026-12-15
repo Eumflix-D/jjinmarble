@@ -355,6 +355,7 @@ body:has(#game.on) .homeBgm { display: none; }
     <button class="btn" id="startOnline" onclick="startOnline()">게임 시작!</button>
   </div>
   <div id="netMsg"></div>
+  <p style="opacity:.45;font-size:12px;margin:6px 0 0">온라인 v2</p>
   <button class="btn ghost" onclick="leave()">처음으로</button>
 </section>
 
@@ -902,7 +903,8 @@ const TOP = code => 'eumflix/jjinmarble/v1/' + code;
 function hostRelay(code) {
   if (!window.mqtt) return; NET.vconns = {};
   NET.relays = BROKERS.map(url => { let c; try { c = mqtt.connect(url, { reconnectPeriod: 4000, connectTimeout: 10000 }); } catch (e) { return null; }
-    c.on('connect', () => c.subscribe(TOP(code) + '/up'));
+    c.on('connect', () => c.subscribe(TOP(code) + '/up', () => { if (!G && NET.host) lobbyShow(); }));
+    c.on('close', () => { if (!G && NET.host && NET.relays) lobbyShow(); });
     c.on('message', (t, buf) => { let m; try { m = JSON.parse(buf.toString()); } catch (e) { return; } if (!m || typeof m.cid !== 'string' || !m.d) return;
       let conn = NET.vconns[m.cid];
       if (!conn) { if (m.d.k !== 'hello') return; conn = NET.vconns[m.cid] = { open: true, relay: true, send: d => { try { c.publish(TOP(code) + '/down/' + m.cid, JSON.stringify(d)); } catch (e) {} }, close() { this.open = false; delete NET.vconns[m.cid]; } }; }
@@ -921,7 +923,8 @@ function makeRoom() {
     hostRelay(code); lobbyShow();
     NET.beat = setInterval(() => { const now = Date.now(); NET.conns.slice().forEach(c => { try { c.send({ k: 'ping' }); } catch (e) {} if (now - (c.seen || now) > 10000) hostLost(c); }); }, 3000);
   });
-  peer.on('error', e => { if (e.type === 'unavailable-id') { peer.destroy(); makeRoom(); } else netStatus('연결 오류: ' + esc(e.type)); });
+  peer.on('disconnected', () => { if (!peer.destroyed) setTimeout(() => { try { peer.reconnect(); } catch (e) {} }, 1000); });
+  peer.on('error', e => { if (e.type === 'unavailable-id') { peer.destroy(); makeRoom(); } else if (NET.on) lobbyShow(); else netStatus('연결 오류: ' + esc(e.type)); });
   peer.on('connection', conn => {
     conn.on('data', d => hostData(conn, d));
     conn.on('close', () => hostLost(conn));
@@ -951,7 +954,8 @@ function lobbyShow() {
   $('lobby').style.display = ''; $('joinBox').style.display = 'none';
   $('roomCode').textContent = NET.code;
   $('lobbyList').innerHTML = NET.lobby.map((p, i) => `<li><img src="img/av${i + 1}.png" alt="" style="border-color:${COLORS[i]}">${esc(p.name)}${i === NET.me ? ' (나)' : ''}${i === 0 ? ' · 방장' : ''}</li>`).join('');
-  if (NET.host) { $('startOnline').style.display = ''; $('startOnline').disabled = NET.lobby.length < 2; netStatus(NET.lobby.length < 2 ? '친구에게 방 코드를 알려 주세요. 2명부터 시작할 수 있어요.' : `${NET.lobby.length}명이 모였어요. 준비되면 시작!`); NET.conns.forEach(c => { try { c.send({ k: 'lobby', list: NET.lobby }); } catch (e) {} }); }
+  if (NET.host) { $('startOnline').style.display = ''; $('startOnline').disabled = NET.lobby.length < 2; const rc = (NET.relays || []).filter(c => c.connected).length, pk = NET.peer && !NET.peer.disconnected;
+    netStatus((NET.lobby.length < 2 ? '친구에게 방 코드를 알려 주세요. 2명부터 시작할 수 있어요.' : `${NET.lobby.length}명이 모였어요. 준비되면 시작!`) + `<br><small>연결 준비: 직접 ${pk ? '✅' : '❌'} · 중계 ${rc ? '✅' : '❌'} (${rc}/2) · 이 화면을 켜 두세요</small>`); NET.conns.forEach(c => { try { c.send({ k: 'lobby', list: NET.lobby }); } catch (e) {} }); }
   else { $('startOnline').style.display = 'none'; netStatus('방장이 시작하기를 기다리는 중이에요…'); }
 }
 function startOnline() { if (!NET.host || NET.lobby.length < 2) return; G = newGame(NET.lobby.map(p => p.name)); beginTurn(); push(); }
@@ -985,7 +989,7 @@ function joinRoom() {
           const conn = { mq: c, open: true, send: d => { try { c.publish(TOP(code) + '/up', JSON.stringify({ cid, d })); } catch (e) {} }, close() { this.open = false; try { c.end(true); } catch (e) {} } };
           c.on('message', (t, buf) => { if (NET.hostConn !== conn) return; let d; try { d = JSON.parse(buf.toString()); } catch (e) { return; } onData(d); });
           if (!begin(conn, 'relay')) return;
-          NET.waitYou = setTimeout(() => { if (NET.me < 0 && !NET.lobby.length && !G) { netStatus('그 코드의 방이 없어요. 코드를 다시 확인해 주세요.'); leaveQuiet(); } }, 9000);
+          NET.waitYou = setTimeout(() => { if (NET.me < 0 && !NET.lobby.length && !G) { netStatus('방장을 못 찾았어요.<br><small>① 방 코드 확인 ② 방장 기기 화면이 켜져 있고 방 화면에 있는지 ③ 둘 다 새로고침한 뒤 방을 다시 만들기</small>'); leaveQuiet(); } }, 9000);
         }); }); });
   };
   NET.me = -1; NET.lobby = [];
