@@ -273,6 +273,11 @@ body:has(#game.on) .homeBgm { display: none; }
 /* 연출 창 */
 #evt { position: fixed; inset: 0; display: none; place-items: center; z-index: 24; pointer-events: none; background: rgba(8,10,30,.5); }
 #evt.on { display: grid; }
+.evc.idice .dd { display: flex; gap: 46px; justify-content: center; padding: 26px 30px 18px; }
+.evc.idice .dice { width: 110px; height: 110px; }
+.evc.idice .evf { font-size: 26px; font-family: GB; text-align: center; }
+.evc.idice .evf.ok { color: #0f9d58; } .evc.idice .evf.no { color: #8a5a00; }
+.evc.idice .evf.pop { animation: trIn .4s cubic-bezier(.2,1.5,.4,1); }
 .evc { background: var(--cream); color: var(--ink); border-radius: 22px; border: 5px solid var(--c, var(--sun)); padding: 14px 18px 16px; width: min(640px, 92vw); box-shadow: 0 20px 50px rgba(0,0,0,.5); animation: evIn .4s cubic-bezier(.2,1.5,.4,1); }
 @keyframes evIn { from { transform: scale(.5) translateY(40px); opacity: 0; } }
 .evh { font-family: GB; font-size: 24px; display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
@@ -657,7 +662,7 @@ function showRules() {
   · 주사위를 굴려 나온 수만큼 말을 옮겨요. 1마디부터 차례대로 채워요.<br>
   · <b>숫자 칸</b> = 리듬꼴 번호. 그 마디 화음의 음으로 음표를 모두 채워요.<br>
   · <b>우주여행</b>: 이번엔 멈추고, 다음 차례에 원하는 칸으로 날아가요.<br>
-  · <b>무인도</b>: 2번 쉬어요. · <b>황금열쇠</b>: 리듬꼴을 고르면 음이 저절로 채워져요(다시 뽑기 가능).<br>
+  · <b>무인도</b>: 2번 쉬어요. 단, 쉬는 차례마다 주사위 2개를 굴려 <b>더블</b>(같은 수)이 나오면 바로 탈출! · <b>황금열쇠</b>: 리듬꼴을 고르면 음이 저절로 채워져요(다시 뽑기 가능).<br>
   · <b>공격</b>: 상대 한 명이 마지막으로 채운 마디를 지워요.<br>
   · <b>교환</b>: 원하면 상대와 악보를 통째로 바꿔요(상대는 거절 못 해요).<br>
   · 8마디는 온음표 '도'로 정해져 있어요. 7마디까지 먼저 채운 사람이 1등!</div>`, [{ label: '알겠어요', go: () => {} }]);
@@ -692,7 +697,7 @@ function fx(kind, st, ev) { G.fx = { seq: G.fx.seq + 1, kind, st: st || null, ev
 // ── 규칙 (방장/한 화면 기기만 실행) ──
 function beginTurn() {
   const p = cur(); G.justDone = false;
-  if (p.skip > 0) { G.msg = `🏝 무인도에서 쉬는 중이에요. (남은 쉼 ${p.skip}번)`; setPhase('island'); }
+  if (p.skip > 0) { G.msg = `🏝 무인도 탈출 도전! (남은 쉼 ${p.skip}번)`; setPhase('iroll'); }
   else if (p.space) setPhase('space');
   else setPhase('roll');
 }
@@ -706,7 +711,7 @@ function land() {
   if (type[0] === 'n') { G.fill = { bi, r: +type[1], teacher: false }; G.draft = null; G.msg = `리듬꼴 <b>${type[1]}번</b> 칸! ${bi + 1}마디를 채워요.`; setPhase('fill'); }
   else if (type === 'S') { G.msg = 'START 칸이에요. 그냥 쉬어 가요.'; setPhase('msg', 1800); }
   else if (type === 'U') { p.space = true; fx('good', { t: '우주여행!', c: '#7fd6ff', img: 'rocket' }); G.msg = '🚀 <b>우주여행</b> 칸! 이번엔 멈추고, 다음 차례에 원하는 칸으로 날아가요.'; setPhase('msg'); }
-  else if (type === 'I') { p.skip = 2; fx('bad', { t: '무인도!', c: '#6ee7a0', img: 'palm' }); G.msg = '🏝 <b>무인도</b>에 갇혔어요! 2번 쉬어요.'; setPhase('msg'); }
+  else if (type === 'I') { p.skip = 2; fx('bad', { t: '무인도!', c: '#6ee7a0', img: 'palm' }); G.msg = '🏝 <b>무인도</b>에 갇혔어요! 2번 쉬어요. 다음 차례에 <b>더블</b>이 나오면 탈출!'; setPhase('msg'); }
   else if (type === 'K') { fx('win', { t: '황금열쇠!', c: '#ffcc33', img: 'cut_key', flip: true }); G.fill = { bi, r: 1, teacher: true }; G.draft = null; G.msg = '🔑 <b>황금열쇠</b>! 리듬꼴을 고르면 음이 저절로 채워져요.'; fx('win', null, { type: 'shine', p: G.turn }); setPhase('fill'); }
   else if (type === 'A') {
     fx('bad', { t: '공격!', c: '#ff5a5f' });
@@ -739,6 +744,13 @@ function apply(a, from) {
   if (a.t === 'end') { if (from === NET.me || !NET.on) { setPhase('done'); push(); } return; }
   if (!allowed) return;
   if (a.t === 'draft') { if (G.phase === 'fill' && RHY[a.r] && Array.isArray(a.notes)) { G.draft = { r: a.r, notes: a.notes.slice(0, 8).map(m => Number.isInteger(m) ? m : null) }; push(); } return; }
+  if (a.t === 'roll' && G.phase === 'iroll') {
+    const d1 = 1 + rnd(6), d2 = 1 + rnd(6), dbl = d1 === d2;
+    fx(null, null, { type: 'idice', d1, d2, dbl, name: p.name });
+    if (dbl) { p.skip = 0; G.msg = `🎉 <b>더블(${d1}·${d2})</b>! 무인도 탈출! 이제 주사위를 굴려요.`; setPhase('iwait'); push(); const ps = G.pseq; setTimeout(() => { if (G && G.pseq === ps) { setPhase('roll'); push(); } }, 3500); }
+    else { p.skip--; G.msg = `${d1}·${d2}… 더블이 아니에요. 🏝 ${p.skip ? `한 번 더 쉬어요.` : '다음 차례엔 나갈 수 있어요.'}`; setPhase('msg', 3600); push(); }
+    return;
+  }
   if (a.t === 'roll' && G.phase === 'roll') {
     const n = 1 + rnd(6), path = []; for (let k = 1; k <= n; k++) path.push((p.pos + k) % 30);
     G.anim = { seq: G.anim.seq + 1, p: G.turn, n, path }; p.pos = path[path.length - 1];
@@ -795,6 +807,11 @@ let stampUntil = 0, rtT = null;
 function playEv(ev) {
   const box = $('evt'), close = ms => { clearTimeout(box.t); box.t = setTimeout(() => { box.classList.remove('on'); box.innerHTML = ''; }, ms); };
   if (ev.type === 'shine') { const t = $('tok' + ev.p); if (t) { t.classList.remove('shine'); void t.offsetWidth; t.classList.add('shine'); setTimeout(() => t.classList.remove('shine'), 2200); } return; }
+  if (ev.type === 'idice') {
+    box.innerHTML = `<div class="evc idice"><div class="evh">🏝 ${ev.name}의 무인도 탈출 도전!</div><div class="dd"><div class="dice" id="dd1"></div><div class="dice" id="dd2"></div></div><div class="evf ${ev.dbl ? 'ok' : 'no'}" style="opacity:0">${ev.dbl ? '더블! 탈출 성공! 🎉' : '아쉽다… 더블이 아니에요'}</div></div>`;
+    box.classList.add('on'); const a = $('dd1'), b = $('dd2'); initDie(a); initDie(b); void a.offsetWidth; sfxRoll(); showFace(a, ev.d1, true); showFace(b, ev.d2, true);
+    setTimeout(() => { const f = box.querySelector('.evf'); if (f) { f.style.opacity = 1; f.classList.add('pop'); } sfx(ev.dbl ? 'good' : 'bad'); if (ev.dbl) celebrate(); }, 1500); close(3400); return;
+  }
   if (ev.type === 'erase') {
     box.innerHTML = `<div class="evc erase" style="--c:${ev.color}"><div class="evh"><img src="img/av${ev.p + 1}.png" alt="">${ev.name}의 ${ev.bi + 1}마디</div><div class="evbar"><div class="lay0">${oneBarSVG(null)}</div><div class="lay1">${oneBarSVG(ev.bar)}</div><div class="eraser"><i></i></div></div><div class="evf">싹싹 지워졌어요!</div></div>`;
     box.classList.add('on'); sfxErase(); setTimeout(() => sfx('bad'), 2000); close(3000);
@@ -862,6 +879,7 @@ function renderTurn() {
   let msg = G.msg, acts = [];
   const next = { label: '다음 사람', go: () => act({ t: 'next' }) };
   switch (G.phase) {
+    case 'iroll': msg = mine ? `🏝 무인도 탈출 도전! 주사위 <b>2개</b>를 굴려 <b>같은 수(더블)</b>가 나오면 바로 나가요. (남은 쉼 ${p.skip}번)` : `🏝 ${p.name}이(가) 무인도 탈출에 도전해요! 더블이 나올까?`; break;
     case 'roll': msg = mine ? '아래 노란 버튼을 꾹 눌렀다 떼서 주사위를 굴려요!' : `${p.name}이(가) 주사위를 굴릴 차례예요.`; break;
     case 'space': msg = mine ? '🚀 우주여행 출발! 게임판에서 <b>가고 싶은 칸</b>을 눌러요.' : `🚀 ${p.name}이(가) 날아갈 칸을 고르는 중이에요.`; break;
 
@@ -870,7 +888,7 @@ function renderTurn() {
   }
   $('msg').innerHTML = msg;
   const tk = G.gid + ':' + G.turn; if (G.phase === 'roll' && tk !== lastTurnKey) { lastTurnKey = tk; const b = $('banner'); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); } if (G.phase !== 'roll') lastTurnKey = '';
-  $('rollBtn').classList.toggle('on', G.phase === 'roll' && mine);
+  $('rollBtn').classList.toggle('on', (G.phase === 'roll' || G.phase === 'iroll') && mine);
   $('acts').innerHTML = acts.map((a, i) => `<button class="btn ${a.cls || ''}" id="act${i}">${a.label}</button>`).join('');
   acts.forEach((a, i) => $('act' + i).onclick = a.go);
   const liveOn = G.phase === 'fill' && !mine;
