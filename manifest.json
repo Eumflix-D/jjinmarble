@@ -1,0 +1,16 @@
+{
+  "name": "찐찐마블 · 랜덤 작곡 게임",
+  "short_name": "찐찐마블",
+  "description": "주사위 굴려 8마디 작곡하는 음플릭스 보드게임",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1c2460",
+  "theme_color": "#1c2460",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
