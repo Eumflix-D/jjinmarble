@@ -467,9 +467,9 @@ const PIPS = { 1: [[50, 50]], 2: [[28, 28], [72, 72]], 3: [[25, 25], [50, 50], [
 const FROT = { 1: [0, 0], 2: [0, -90], 3: [-90, 0], 4: [90, 0], 5: [0, 90], 6: [0, 180] };
 let spinN = 0;
 function initDie(el) { el.innerHTML = `<div class="cube">${[1, 2, 3, 4, 5, 6].map(n => `<div class="face f${n}">${PIPS[n].map(([x, y]) => `<i style="left:${x}%;top:${y}%"></i>`).join('')}</div>`).join('')}</div>`; showFace(el, 1, false); }
-function showFace(el, n, anim) { const c = el.querySelector('.cube'); if (!c) return; if (anim) spinN++; const [x, y] = FROT[n]; c.style.transition = anim ? 'transform 1.1s cubic-bezier(.15,.9,.3,1)' : 'none'; c.style.transform = `rotateX(${x + spinN * 720}deg) rotateY(${y + spinN * 360}deg)`; }
+function showFace(el, n, anim) { const c = el.querySelector('.cube'); if (!c) return; if (anim) spinN++; const [x, y] = FROT[n]; c.style.transition = anim ? 'transform 1.3s cubic-bezier(.2,.75,.25,1)' : 'none'; c.style.transform = `rotateX(${x + spinN * 1080}deg) rotateY(${y + spinN * 720}deg)`; }
 function drawDie(el, n) { if (!el.querySelector('.cube')) initDie(el); showFace(el, n, false); }
-function dieFx(el, n) { el.classList.remove('roll'); void el.offsetWidth; el.classList.add('roll'); setTimeout(() => { el.querySelectorAll('.dnum').forEach(x => x.remove()); const b = document.createElement('div'); b.className = 'dnum'; b.textContent = n; el.appendChild(b); sfx('good'); setTimeout(() => b.remove(), 2700); }, 1100); }
+function dieFx(el, n) { el.classList.remove('roll'); void el.offsetWidth; el.classList.add('roll'); setTimeout(() => { el.querySelectorAll('.dnum').forEach(x => x.remove()); const b = document.createElement('div'); b.className = 'dnum'; b.textContent = n; el.appendChild(b); sfx('good'); setTimeout(() => b.remove(), 2700); }, 1300); }
 function rollDie(el) { return new Promise(res => { if (!el.querySelector('.cube')) initDie(el); const n = 1 + rnd(6); sfxRoll(); showFace(el, n, true); dieFx(el, n); setTimeout(() => res(n), 1150); }); }
 
 // ───────── 악보 그리기 (SVG) ─────────
@@ -541,9 +541,9 @@ let AC = null;
 const BGM = new Audio('bgm.mp3'); BGM.loop = true; BGM.preload = 'auto'; const BGV = .32; BGM.volume = BGV;
 let bgmOn = localStorage.getItem('jjinBgm') !== '0', duckT = null;
 function bgmUI() { const on = bgmOn && (!BGM.paused || BGM.ducked); document.querySelectorAll('.bgmBtn').forEach(b => { b.textContent = on ? '음악 끄기' : '음악 켜기'; b.classList.toggle('off', !on); }); }
-function bgmToggle() { bgmOn = BGM.paused ? true : !bgmOn; localStorage.setItem('jjinBgm', bgmOn ? '1' : '0'); if (bgmOn) BGM.play().catch(() => {}); else BGM.pause(); bgmUI(); }
-function duck(sec) { clearTimeout(duckT); const was = BGM.ducked || !BGM.paused; BGM.ducked = was; if (!BGM.paused) BGM.pause(); duckT = setTimeout(() => { BGM.ducked = false; if (was && bgmOn) BGM.play().catch(() => {}); bgmUI(); }, sec * 1000 + 500); }
-addEventListener('pointerdown', e => { if (bgmOn && BGM.paused && !e.target.closest('.bgmBtn')) BGM.play().catch(() => {}); }, true);
+function bgmToggle() { bgmOn = !(bgmOn && (!BGM.paused || BGM.ducked)); localStorage.setItem('jjinBgm', bgmOn ? '1' : '0'); if (!bgmOn) { BGM.pause(); BGM.ducked = false; } else if (BGM.listening) BGM.ducked = true; else BGM.play().catch(() => {}); bgmUI(); }
+function duck(sec) { clearTimeout(duckT); if (!BGM.paused) BGM.ducked = true; BGM.pause(); BGM.listening = true; bgmUI(); duckT = setTimeout(() => { BGM.listening = false; if (BGM.ducked && bgmOn) BGM.play().catch(() => {}); BGM.ducked = false; bgmUI(); }, sec * 1000 + 500); }
+addEventListener('pointerdown', e => { if (bgmOn && BGM.paused && !BGM.listening && !e.target.closest('.bgmBtn')) BGM.play().catch(() => {}); }, true);
 addEventListener('DOMContentLoaded', () => { bgmUI(); if (bgmOn) BGM.play().catch(() => {}); });
 BGM.addEventListener('play', bgmUI); BGM.addEventListener('pause', bgmUI);
 function ac() { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); return AC; }
@@ -798,7 +798,7 @@ async function runAnim(an) {
   if (an.n) {
     override = { p: an.p, pos: start }; placeTokens();
     const tr = $('tray'); clearTimeout(tr.t); tr.classList.remove('out'); tr.classList.add('show');
-    sfxRoll(); showFace($('die'), an.n, true); dieFx($('die'), an.n);
+    void tr.offsetWidth; sfxRoll(); showFace($('die'), an.n, true); dieFx($('die'), an.n);
     tr.t = setTimeout(() => { tr.classList.add('out'); tr.t = setTimeout(() => tr.classList.remove('show', 'out'), 360); }, 3300);
     await wait(1150);
     for (const pos of an.path) { await wait(260); override = { p: an.p, pos }; placeTokens(); t.classList.remove('hop'); void t.offsetWidth; t.classList.add('hop'); sfx('step'); }
