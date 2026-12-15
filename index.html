@@ -255,6 +255,13 @@ body:has(#game.on) .homeBgm { display: none; }
 #tray { position: relative; width: 196px; height: 196px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 50% 42%, #343a92 0%, #1a1f5c 58%, #0b0d2e 100%); border: 6px solid #ffcc33; box-shadow: 0 0 0 4px #b07800, inset 0 12px 26px rgba(0,0,0,.65), 0 16px 26px rgba(0,0,0,.55), 0 0 46px rgba(255,204,51,.5); }
 #tray::after { content: ''; position: absolute; left: 22%; right: 22%; bottom: 17%; height: 13%; border-radius: 50%; background: rgba(0,0,0,.6); filter: blur(5px); }
 #tray .dice { z-index: 1; }
+#tray.charge .dice { scale: calc(1 + var(--g, 0) * .0025); animation: dShake calc(.2s - var(--g, 0) * .0012s) linear infinite; }
+#tray.charge { box-shadow: 0 0 0 4px #b86f00, 0 0 calc(20px + var(--g, 0) * .5px) calc(4px + var(--g, 0) * .25px) rgba(255,210,63,.9); }
+@keyframes dShake { 0%, 100% { rotate: calc(var(--g, 0) * -.13deg); translate: calc(var(--g, 0) * -.03px) 0; } 50% { rotate: calc(var(--g, 0) * .13deg); translate: calc(var(--g, 0) * .03px) -2px; } }
+.dice.throw .cube { animation: dThrow var(--d, 2s) cubic-bezier(.35,.1,.45,1) both; }
+@keyframes dThrow { 0% { translate: 0 30%; scale: .7; } 17% { translate: 0 -105%; scale: 1.6; } 36% { translate: 0 0; scale: 1.05; } 50% { translate: 0 -42%; scale: 1.28; } 64% { translate: 0 0; scale: 1; } 74% { translate: 0 -15%; scale: 1.08; } 84%, 100% { translate: 0 0; scale: 1; } }
+#tray.land { animation: tLand .45s ease-out; }
+@keyframes tLand { 0% { box-shadow: 0 0 0 4px #b86f00, 0 0 0 0 rgba(255,230,120,.95); } 100% { box-shadow: 0 0 0 4px #b86f00, 0 0 0 40px rgba(255,230,120,0); } }
 #tray { display: none; }
 #tray.show { display: grid; animation: trIn .35s cubic-bezier(.2,1.5,.4,1); }
 #tray.out { animation: trOut .35s ease-in forwards; }
@@ -490,10 +497,10 @@ const PIPS = { 1: [[50, 50]], 2: [[28, 28], [72, 72]], 3: [[25, 25], [50, 50], [
 const FROT = { 1: [0, 0], 2: [0, -90], 3: [-90, 0], 4: [90, 0], 5: [0, 90], 6: [0, 180] };
 let spinN = 0;
 function initDie(el) { el.innerHTML = `<div class="cube">${[1, 2, 3, 4, 5, 6].map(n => `<div class="face f${n}">${PIPS[n].map(([x, y]) => `<i style="left:${x}%;top:${y}%"></i>`).join('')}</div>`).join('')}</div>`; showFace(el, 1, false); }
-function showFace(el, n, anim) { const c = el.querySelector('.cube'); if (!c) return; if (anim) spinN++; const [x, y] = FROT[n]; c.style.transition = anim ? 'transform 1.3s cubic-bezier(.2,.75,.25,1)' : 'none'; c.style.transform = `rotateX(${x + spinN * 1080}deg) rotateY(${y + spinN * 720}deg)`; }
+function showFace(el, n, anim, dur = 1.3, sp = 1) { const c = el.querySelector('.cube'); if (!c) return; if (anim) spinN += sp; const [x, y] = FROT[n]; c.style.transition = anim ? `transform ${dur}s cubic-bezier(.2,.7,.25,1)` : 'none'; c.style.transform = `rotateX(${x + spinN * 1080}deg) rotateY(${y + spinN * 720}deg)`; }
 function drawDie(el, n) { if (!el.querySelector('.cube')) initDie(el); showFace(el, n, false); }
-function dieFx(el, n) { el.classList.remove('roll'); void el.offsetWidth; el.classList.add('roll'); setTimeout(() => { el.querySelectorAll('.dnum').forEach(x => x.remove()); const b = document.createElement('div'); b.className = 'dnum'; b.textContent = n; el.appendChild(b); sfx('good'); setTimeout(() => b.remove(), 2700); }, 1300); }
-function rollDie(el) { return new Promise(res => { if (!el.querySelector('.cube')) initDie(el); const n = 1 + rnd(6); sfxRoll(); showFace(el, n, true); dieFx(el, n); setTimeout(() => res(n), 1150); }); }
+function dieFx(el, n) { if (!el.classList.contains('throw')) { el.classList.remove('roll'); void el.offsetWidth; el.classList.add('roll'); } setTimeout(() => { el.querySelectorAll('.dnum').forEach(x => x.remove()); const b = document.createElement('div'); b.className = 'dnum'; b.textContent = n; el.appendChild(b); sfx('good'); setTimeout(() => b.remove(), 2700); }, arguments[2] || 1300); }
+function rollDie(el) { return new Promise(res => { if (!el.querySelector('.cube')) initDie(el); const n = 1 + rnd(6), D = 1.9; el.classList.remove('throw', 'roll'); void el.offsetWidth; el.style.setProperty('--d', D + 's'); el.classList.add('throw'); throwSfx(D); showFace(el, n, true, D * .9, 3); dieFx(el, n, D * 1000); setTimeout(() => res(n), D * 1000 + 100); }); }
 
 // ───────── 악보 그리기 (SVG) ─────────
 function stepOf(m) { const idx = [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6][m % 12]; return Math.floor(m / 12) * 7 + idx; }
@@ -577,6 +584,8 @@ function tone(m, t, d, vol = .22) {
   [[1, 'triangle', 1], [2, 'sine', .25], [3, 'sine', .08]].forEach(([h, type, v]) => { const o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.value = f * h; g.gain.value = v; o.connect(g); g.connect(out); o.start(t); o.stop(t + d + .6); });
 }
 function sfxRoll() { try { const a = ac(); for (let i = 0; i < 6; i++) { const t = a.currentTime + i * .07, n = a.createBufferSource(), b = a.createBuffer(1, 2000, a.sampleRate), d = b.getChannelData(0); for (let j = 0; j < 2000; j++) d[j] = (Math.random() * 2 - 1) * (1 - j / 2000); n.buffer = b; const g = a.createGain(); g.gain.value = .25; n.connect(g); g.connect(a.destination); n.start(t); } } catch (e) {} }
+function sfxTick(v = .12) { try { const a = ac(), t = a.currentTime, n = a.createBufferSource(), b = a.createBuffer(1, 900, a.sampleRate), d = b.getChannelData(0); for (let j = 0; j < 900; j++) d[j] = (Math.random() * 2 - 1) * (1 - j / 900); n.buffer = b; const g = a.createGain(); g.gain.value = v; n.connect(g); g.connect(a.destination); n.start(t); } catch (e) {} }
+function throwSfx(D) { sfxRoll(); [.36, .64, .84].forEach((f, i) => setTimeout(() => sfxTick(.35 - i * .08), D * f * 1000)); }
 function sfxErase() { try { const a = ac(); for (let i = 0; i < 9; i++) { const t = a.currentTime + .5 + i * .17, n = a.createBufferSource(), len = 3500, b = a.createBuffer(1, len, a.sampleRate), d = b.getChannelData(0); for (let j = 0; j < len; j++) d[j] = (Math.random() * 2 - 1) * Math.sin(Math.PI * j / len); n.buffer = b; const f = a.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2600 + (i % 2) * 900; const g = a.createGain(); g.gain.value = .35; n.connect(f); f.connect(g); g.connect(a.destination); n.start(t); } } catch (e) {} }
 function sfxWhoosh() { try { const a = ac(), t = a.currentTime, o = a.createOscillator(), g = a.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(180, t); o.frequency.exponentialRampToValueAtTime(1400, t + .7); g.gain.setValueAtTime(.001, t); g.gain.exponentialRampToValueAtTime(.18, t + .1); g.gain.exponentialRampToValueAtTime(.001, t + .75); o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + .8); } catch (e) {} }
 function sfx(kind) { try { const t = ac().currentTime; ({ good: [72, 76, 79, 84], bad: [64, 60], step: [84], win: [72, 76, 79, 84, 88, 91] })[kind].forEach((m, i) => tone(m, t + i * .09, .12, .14)); } catch (e) {} }
@@ -747,15 +756,15 @@ function apply(a, from) {
   if (a.t === 'roll' && G.phase === 'iroll') {
     const d1 = 1 + rnd(6), d2 = 1 + rnd(6), dbl = d1 === d2;
     fx(null, null, { type: 'idice', d1, d2, dbl, name: p.name });
-    if (dbl) { p.skip = 0; G.msg = `🎉 <b>더블(${d1}·${d2})</b>! 무인도 탈출! 이제 주사위를 굴려요.`; setPhase('iwait'); push(); const ps = G.pseq; setTimeout(() => { if (G && G.pseq === ps) { setPhase('roll'); push(); } }, 3500); }
-    else { p.skip--; G.msg = `${d1}·${d2}… 더블이 아니에요. 🏝 ${p.skip ? `한 번 더 쉬어요.` : '다음 차례엔 나갈 수 있어요.'}`; setPhase('msg', 3600); push(); }
+    if (dbl) { p.skip = 0; G.msg = `🎉 <b>더블(${d1}·${d2})</b>! 무인도 탈출! 이제 주사위를 굴려요.`; setPhase('iwait'); push(); const ps = G.pseq; setTimeout(() => { if (G && G.pseq === ps) { setPhase('roll'); push(); } }, 3800); }
+    else { p.skip--; G.msg = `${d1}·${d2}… 더블이 아니에요. 🏝 ${p.skip ? `한 번 더 쉬어요.` : '다음 차례엔 나갈 수 있어요.'}`; setPhase('msg', 3900); push(); }
     return;
   }
   if (a.t === 'roll' && G.phase === 'roll') {
-    const n = 1 + rnd(6), path = []; for (let k = 1; k <= n; k++) path.push((p.pos + k) % 30);
-    G.anim = { seq: G.anim.seq + 1, p: G.turn, n, path }; p.pos = path[path.length - 1];
+    const n = 1 + rnd(6), path = [], pow = Math.max(0, Math.min(100, +a.pow || 50)), D = rollDur(pow); for (let k = 1; k <= n; k++) path.push((p.pos + k) % 30);
+    G.anim = { seq: G.anim.seq + 1, p: G.turn, n, path, pow }; p.pos = path[path.length - 1];
     G.msg = `<b>${n}</b>! ${n}칸 앞으로 가요.`; setPhase('moving'); push();
-    const ps = G.pseq; setTimeout(() => { if (G && G.pseq === ps) { land(); push(); } }, 1150 + 260 * n + 350); return;
+    const ps = G.pseq; setTimeout(() => { if (G && G.pseq === ps) { land(); push(); } }, D * 1000 + 300 + 260 * n + 350); return;
   }
   if (a.t === 'pick' && G.phase === 'space' && a.cell >= 0 && a.cell < 30) {
     const from = p.pos; p.pos = a.cell; p.space = false; G.anim = { seq: G.anim.seq + 1, p: G.turn, n: 0, path: [a.cell], fly: true, from };
@@ -809,8 +818,8 @@ function playEv(ev) {
   if (ev.type === 'shine') { const t = $('tok' + ev.p); if (t) { t.classList.remove('shine'); void t.offsetWidth; t.classList.add('shine'); setTimeout(() => t.classList.remove('shine'), 2200); } return; }
   if (ev.type === 'idice') {
     box.innerHTML = `<div class="evc idice"><div class="evh">🏝 ${ev.name}의 무인도 탈출 도전!</div><div class="dd"><div class="dice" id="dd1"></div><div class="dice" id="dd2"></div></div><div class="evf ${ev.dbl ? 'ok' : 'no'}" style="opacity:0">${ev.dbl ? '더블! 탈출 성공! 🎉' : '아쉽다… 더블이 아니에요'}</div></div>`;
-    box.classList.add('on'); const a = $('dd1'), b = $('dd2'); initDie(a); initDie(b); void a.offsetWidth; sfxRoll(); showFace(a, ev.d1, true); showFace(b, ev.d2, true);
-    setTimeout(() => { const f = box.querySelector('.evf'); if (f) { f.style.opacity = 1; f.classList.add('pop'); } sfx(ev.dbl ? 'good' : 'bad'); if (ev.dbl) celebrate(); }, 1500); close(3400); return;
+    box.classList.add('on'); const a = $('dd1'), b = $('dd2'); initDie(a); initDie(b); void a.offsetWidth; [a, b].forEach(x => { x.style.setProperty('--d', '1.8s'); x.classList.add('throw'); }); b.style.animationDelay = '.08s'; throwSfx(1.8); showFace(a, ev.d1, true, 1.6, 3); showFace(b, ev.d2, true, 1.7, 3);
+    setTimeout(() => { const f = box.querySelector('.evf'); if (f) { f.style.opacity = 1; f.classList.add('pop'); } sfx(ev.dbl ? 'good' : 'bad'); if (ev.dbl) celebrate(); }, 1850); close(3700); return;
   }
   if (ev.type === 'erase') {
     box.innerHTML = `<div class="evc erase" style="--c:${ev.color}"><div class="evh"><img src="img/av${ev.p + 1}.png" alt="">${ev.name}의 ${ev.bi + 1}마디</div><div class="evbar"><div class="lay0">${oneBarSVG(null)}</div><div class="lay1">${oneBarSVG(ev.bar)}</div><div class="eraser"><i></i></div></div><div class="evf">싹싹 지워졌어요!</div></div>`;
@@ -828,14 +837,17 @@ function showStamp(st) {
   const img = st.img ? `<img src="img/${st.img}.png" alt="">` : '';
   $('stamp').innerHTML = `<div class="s ${st.flip ? 'flip' : ''}" style="color:${st.c || '#fff'}">${img}<span>${st.t}</span></div>`;
 }
+const rollDur = pow => 1.7 + (pow || 50) * .007;
 async function runAnim(an) {
   const t = $('tok' + an.p), start = an.n ? (an.path[0] + 29) % 30 : null;
   if (an.n) {
     override = { p: an.p, pos: start }; placeTokens();
-    const tr = $('tray'); clearTimeout(tr.t); tr.classList.remove('out'); tr.classList.add('show');
-    void tr.offsetWidth; sfxRoll(); showFace($('die'), an.n, true); dieFx($('die'), an.n);
-    tr.t = setTimeout(() => { tr.classList.add('out'); tr.t = setTimeout(() => tr.classList.remove('show', 'out'), 360); }, 3300);
-    await wait(1150);
+    const tr = $('tray'), dz = $('die'), D = rollDur(an.pow); clearTimeout(tr.t); tr.classList.remove('out', 'charge', 'land'); tr.classList.add('show');
+    void tr.offsetWidth; dz.classList.remove('throw', 'roll'); void dz.offsetWidth; dz.style.setProperty('--d', D + 's'); dz.classList.add('throw');
+    throwSfx(D); showFace(dz, an.n, true, D * .9, 2 + Math.round((an.pow || 50) / 40)); dieFx(dz, an.n, D * 1000);
+    setTimeout(() => { tr.classList.add('land'); }, D * 900);
+    tr.t = setTimeout(() => { tr.classList.add('out'); tr.t = setTimeout(() => tr.classList.remove('show', 'out', 'land'), 360); }, D * 1000 + 2300);
+    await wait(D * 1000 + 300);
     for (const pos of an.path) { await wait(260); override = { p: an.p, pos }; placeTokens(); t.classList.remove('hop'); void t.offsetWidth; t.classList.add('hop'); sfx('step'); }
   } else if (t && an.fly) {
     override = { p: an.p, pos: an.from }; placeTokens();
@@ -1068,10 +1080,14 @@ async function soloRoll() {
 
 buildSetup();
 { const rb = $('rollBtn'); let gT = null;
-  rb.addEventListener('pointerdown', () => { let g = 0, d = 4; clearInterval(gT); rb.classList.add('hold'); gT = setInterval(() => { g += d; if (g >= 100 || g <= 0) d = -d; rb.style.setProperty('--g', g); }, 25); });
+  let g = 0, tk = 0; const tr = $('tray'), charging = () => G && G.phase === 'roll' && rb.classList.contains('on');
+  rb.addEventListener('pointerdown', () => { let d = 3; g = 0; clearInterval(gT); rb.classList.add('hold');
+    if (charging()) { clearTimeout(tr.t); tr.classList.remove('out', 'land'); tr.classList.add('show', 'charge'); $('die').classList.remove('throw', 'roll'); }
+    gT = setInterval(() => { g += d; if (g >= 100 || g <= 0) d = -d; rb.style.setProperty('--g', g); tr.style.setProperty('--g', g); if (++tk % Math.max(2, 7 - Math.round(g / 20)) === 0 && tr.classList.contains('charge')) sfxTick(.05 + g * .001); }, 25); });
   const stop = () => { clearInterval(gT); rb.classList.remove('hold'); };
-  rb.addEventListener('pointerleave', stop); rb.addEventListener('pointercancel', stop);
-  rb.addEventListener('click', () => { stop(); rb.style.setProperty('--g', 0); rb.classList.remove('on'); act({ t: 'roll' }); }); }
+  const cancel = () => { stop(); if (tr.classList.contains('charge')) tr.classList.remove('show', 'charge'); };
+  rb.addEventListener('pointerleave', cancel); rb.addEventListener('pointercancel', cancel);
+  rb.addEventListener('click', () => { stop(); const pow = Math.round(g); g = 0; rb.style.setProperty('--g', 0); rb.classList.remove('on'); if (G && G.phase === 'iroll') tr.classList.remove('show', 'charge'); act({ t: 'roll', pow }); }); }
 </script>
 </body>
 </html>
