@@ -446,6 +446,7 @@ body:has(#game.on) .homeBgm { display: none; }
   <p class="nhint">모둠 이름이나 내 이름을 써요. 안 쓰면 1모둠, 2모둠…</p>
   <div id="names"></div>
   <div style="display:flex;gap:12px">
+    <button class="btn ghost" onclick="pickLevel('setup')">◀ 이전으로</button>
     <button class="btn ghost" onclick="go('home')">처음으로</button>
     <button class="btn" onclick="startGame()">게임 시작!</button>
   </div>
@@ -455,8 +456,8 @@ body:has(#game.on) .homeBgm { display: none; }
   <h2 style="font-size:32px">친구랑 온라인으로</h2>
   <label style="font-size:20px">내 이름 <input id="myName" maxlength="8" placeholder="예: 지민"></label>
   <div id="joinBox" class="joinbox">
-    <div class="jcard"><h3>방 만들기</h3><p>방 코드를 받아 친구에게 알려 줘요.</p><button class="btn" onclick="makeRoom()">방 만들기</button></div>
-    <div class="jcard"><h3>방 들어가기</h3><p>친구에게 받은 코드 4자리</p><input id="joinCode" inputmode="numeric" maxlength="4" placeholder="1234"><button class="btn violet" onclick="joinRoom()">들어가기</button></div>
+    <div class="jcard"><h3>방 만들기</h3><p>방 코드를 받아 친구에게 알려 줘요.<br><b id="hostLv" style="color:var(--sun)"></b></p><button class="btn" onclick="makeRoom()">방 만들기</button></div>
+    <div class="jcard"><h3>방 들어가기</h3><p>친구에게 받은 코드 4자리<br><small style="opacity:.8">난이도는 방장이 고른 대로 해요</small></p><input id="joinCode" inputmode="numeric" maxlength="4" placeholder="1234"><button class="btn violet" onclick="joinRoom()">들어가기</button></div>
   </div>
   <div id="lobby" style="display:none;text-align:center">
     <div style="font-size:18px">방 코드</div>
@@ -467,7 +468,7 @@ body:has(#game.on) .homeBgm { display: none; }
   </div>
   <div id="netMsg"></div>
   <p style="opacity:.45;font-size:12px;margin:6px 0 0">온라인 v2</p>
-  <button class="btn ghost" onclick="leave()">처음으로</button>
+  <div style="display:flex;gap:12px"><button class="btn ghost" onclick="leave(); pickLevel('online')">◀ 이전으로</button><button class="btn ghost" onclick="leave()">처음으로</button></div>
 </section>
 
 <section id="game" class="screen">
@@ -491,6 +492,7 @@ body:has(#game.on) .homeBgm { display: none; }
   <div class="row">
     <button class="btn violet" onclick="playScore(solo.bars, 'soloScore')">들어보기</button>
     <button class="btn ghost" onclick="startSolo()">새로 하기</button>
+    <button class="btn ghost" onclick="pickLevel('solo')">◀ 이전으로</button>
     <button class="btn ghost" onclick="go('home')">처음으로</button>
   </div>
 </section>
@@ -1461,7 +1463,7 @@ function lostHost() {
   if (G) { G = null; builtGid = 0; ask('연결이 끊겼어요', '방장 기기와 연결이 끊어졌어요. <b>같은 이름</b>으로 같은 방 코드에 다시 들어오면 이어서 할 수 있어요.', [{ label: '다시 들어가기', go: () => { leave(); openOnline(); $('joinCode').value = NET.code; } }, { label: '처음으로', go: leave }]); }
   else netStatus('방장과 연결이 끊겼어요.');
 }
-function openOnline() { $('lobby').style.display = 'none'; $('joinBox').style.display = ''; netStatus(''); go('online'); }
+function openOnline() { $('hostLv').textContent = '난이도: ' + LVNAME[selLV]; $('lobby').style.display = 'none'; $('joinBox').style.display = ''; netStatus(''); go('online'); }
 
 // ───────── 혼자 연습 ─────────
 let solo = null;
