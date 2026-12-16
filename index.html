@@ -383,6 +383,8 @@ body:has(#game.on) .homeBgm { display: none; }
 #home .modes .btn { font-size: 30px; letter-spacing: -.5px; min-height: 86px; padding-top: 18px; padding-bottom: 20px; }
 #home .modes .btn.orange, #home .modes .btn.violet { text-shadow: 0 2px 0 rgba(0,0,0,.35), 0 0 1px rgba(0,0,0,.5); }
 #home .modes .btn:not(.orange):not(.violet) { text-shadow: 0 2px 0 rgba(255,255,255,.7); }
+@media (min-width: 601px) and (max-width: 1000px) { #home .modes { flex-wrap: nowrap; width: 100%; max-width: 980px; gap: 12px; } #home .modes .btn { min-width: 0; flex: 1 1 0; font-size: 22px; padding: 14px 12px 16px 70px; min-height: 76px; } #home .modes .mi { width: 50px; height: 50px; margin-top: -25px; left: 10px; } #home .modes .mi svg { width: 36px; height: 36px; } }
+@media (max-height: 760px) and (min-width: 601px) { #home { gap: 8px; padding: 14px 16px; } #home .hero { width: min(600px, 92vw, 60vh); margin-top: -20px; } .hf { height: min(200px, 19vh); } }
 /* 난이도 */
 .lvsel { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; align-items: center; }
 .lvsel .lt { font-family: GB; font-size: 18px; margin-right: 4px; }
