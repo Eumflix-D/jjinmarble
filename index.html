@@ -658,7 +658,26 @@ function putNote(m) {
   let n = F.notes.indexOf(null, F.cur + 1); if (n < 0) n = F.notes.indexOf(null); F.cur = n < 0 ? F.cur : n;
   drawFill();
 }
-function fillRandom() { const pool = chordNotes(PROG[F.bi]).filter(m => m <= 79); F.notes = F.notes.map(x => x === 'rest' ? x : pool[rnd(pool.length)]); drawFill(); }
+// 황금열쇠 자동 채우기: 앞 마디 끝음 가까이서 시작, 바로 옆 화음음으로 차근차근(순차), 큰 도약 없음(완전5도 넘게 안 뜀)
+function fillRandom() {
+  const pool = chordNotes(PROG[F.bi]).filter(m => m >= 64 && m <= 77);
+  let last = null; for (let b = F.bi - 1; b >= 0 && last == null; b--) { const bar = F.bars[b]; if (bar && bar.notes) for (const m of bar.notes) if (m != null) last = m; }
+  if (last == null) last = 67;
+  let i = 0; pool.forEach((m, k) => { if (Math.abs(m - last) < Math.abs(pool[i] - last)) i = k; });
+  let dir = rnd(2) ? 1 : -1, first = true;
+  F.notes = F.notes.map(x => {
+    if (x === 'rest') return x;
+    if (!first) {
+      const r = rnd(10), step = r < 7 ? 1 : r < 9 ? 0 : 2;   // 70% 옆 음, 20% 같은 음, 10% 한 칸 건너
+      if (rnd(10) < 2) dir = -dir;                            // 가끔 방향 바꾸기
+      let j = i + dir * step; if (j < 0 || j >= pool.length) { dir = -dir; j = i + dir * step; }
+      if (Math.abs(pool[j] - pool[i]) > 7) j = i + dir;        // 완전5도보다 크면 옆 음으로
+      i = Math.max(0, Math.min(pool.length - 1, j));
+    }
+    first = false; return pool[i];
+  });
+  drawFill();
+}
 function fillClear() { F.notes = F.notes.map(x => x === 'rest' ? x : null); F.cur = F.notes.indexOf(null); drawFill(); }
 function fillTmp() { const tmp = F.bars.slice(); tmp[F.bi] = { r: F.r, notes: F.notes.map(x => x === 'rest' ? null : x) }; return tmp; }
 function drawPrev(hl) { if (!F) return; const on = F.bi > 0; $('prevWrap').style.display = on ? '' : 'none'; if (!on) return; const nar = innerWidth < 700; $('prevScore').innerHTML = scoreSVG(fillTmp(), { lines: nar ? 2 : 1, sp: nar ? 11 : 10, w: nar ? 760 : 1350, active: F.bi, hl }); }
