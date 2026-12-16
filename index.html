@@ -26,7 +26,7 @@
 <style>
 @font-face { font-family: GM; src: url(fonts/GmarketSansTTFMedium.ttf); font-display: swap; }
 @font-face { font-family: GB; src: url(fonts/GmarketSansTTFBold.ttf); font-display: swap; }
-:root { --ink: #231a33; --cream: #fff8ec; --sun: #ffcc33; --sunD: #c98a00; --red: #ff5a5f; --violet: #6d4bc4; --night: #121638; --tilt: 14deg; }
+:root { --ink: #231a33; --cream: #fff8ec; --sun: #ffcc33; --sunD: #c98a00; --red: #ff5a5f; --violet: #6d4bc4; --night: #121638; --tilt: 20deg; }
 * { box-sizing: border-box; min-width: 0; }
 html, body { margin: 0; height: 100%; }
 body { font-family: GM, sans-serif; color: #fff; -webkit-tap-highlight-color: transparent; overflow-x: hidden;
@@ -49,13 +49,19 @@ h1, h2, h3 { font-family: GB, sans-serif; margin: 0; }
 .dot { width: 24px; height: 24px; border-radius: 50%; display: inline-block; border: 3px solid #fff; flex: none; }
 
 /* 첫 화면 */
-#home { flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 30px 16px; text-align: center; }
+#home { overflow-x: clip; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 30px 16px; text-align: center; }
 #home .title { width: min(360px, 70vw, 38vh); filter: drop-shadow(0 8px 20px rgba(0,0,0,.45)); animation: float 3s ease-in-out infinite alternate; }
 @keyframes float { to { transform: translateY(-10px); } }
-#home .hero { perspective: 1200px; width: min(640px, 92vw, 80vh); margin-top: -30px; }
-#home .hero img { width: 100%; border-radius: 14px; transform: rotateX(28deg); box-shadow: 0 30px 50px rgba(0,0,0,.55); border: 6px solid #ffcc33; }
+#home .hero { perspective: 1200px; width: min(600px, 92vw, 68vh); margin-top: -30px; }
+#home .hero img { width: 100%; border-radius: 14px; transform: rotateX(30deg); box-shadow: 0 0 0 3px #b07800, 0 6px 0 3px #c98a00, 0 12px 0 3px #a86f00, 0 18px 0 3px #8a5900, 0 24px 0 3px #5e3c00, 0 40px 50px rgba(0,0,0,.6); border: 6px solid #ffcc33; }
 #home .modes { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
-#home .modes .btn { font-size: 23px; padding: 18px 26px; min-width: 240px; }
+#home .modes .btn { box-sizing: border-box; font-size: 23px; padding: 14px 24px 16px 86px; min-width: 260px; position: relative; text-align: left; border-radius: 22px; border-width: 3px; box-shadow: 0 7px 0 var(--sh, var(--sunD)), 0 14px 22px rgba(0,0,0,.45), inset 0 3px 0 rgba(255,255,255,.6), inset 0 -4px 0 rgba(0,0,0,.12); }
+#home .modes .btn::after { content: ""; position: absolute; left: 10px; right: 10px; top: 5px; height: 38%; border-radius: 16px 16px 40px 40px; background: linear-gradient(rgba(255,255,255,.55), rgba(255,255,255,0)); pointer-events: none; }
+#home .modes .btn.orange { --sh: #b8481c; } #home .modes .btn.violet { --sh: #3f2788; }
+#home .modes .mi { position: absolute; left: 12px; top: 50%; width: 62px; height: 62px; margin-top: -31px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #ffe9a8 45%, #f3b51d); border: 3px solid #fff; box-shadow: 0 4px 0 rgba(0,0,0,.25), 0 0 0 3px rgba(0,0,0,.12); display: grid; place-items: center; }
+#home .modes .mi svg { width: 44px; height: 44px; filter: drop-shadow(0 2px 1px rgba(0,0,0,.3)); }
+#home .modes .btn:hover .mi { animation: wig .5s ease; }
+@keyframes wig { 30% { transform: rotate(-12deg) scale(1.1); } 70% { transform: rotate(10deg) scale(1.1); } }
 #home .modes small { display: block; font-family: GM; font-size: 14px; margin-top: 6px; opacity: .8; }
 
 /* 준비 · 온라인 */
@@ -89,8 +95,10 @@ input { font-family: GM; font-size: 20px; padding: 10px 14px; border-radius: 12p
 #msg { font-size: 16px; line-height: 1.4; opacity: .95; }
 #boardWrap { position: absolute; left: 50%; top: 52%; width: min(62vw, 128vh); transform: translate(-50%, -50%); perspective: 1600px; }
 #plane { position: relative; transform: rotateX(var(--tilt)); transform-style: preserve-3d; }
-#plane img.board { width: 100%; display: block; border-radius: 12px; border: 7px solid #ffcc33; box-shadow: 0 0 0 4px #b07800, 0 9px 0 4px #9a6400, 0 16px 0 4px #6b4500, 0 22px 6px 4px rgba(0,0,0,.35), 0 50px 70px rgba(0,0,0,.6); }
-.cell { position: absolute; border-radius: 6px; }
+#plane img.board { width: 100%; display: block; border-radius: 12px; border: 7px solid #ffcc33; box-shadow: inset 0 0 0 2px #fff6c9, 0 0 0 4px #b07800, 0 6px 0 4px #c98a00, 0 12px 0 4px #a86f00, 0 18px 0 4px #8a5900, 0 24px 0 4px #6b4500, 0 30px 0 4px #4d3100, 0 34px 8px 4px rgba(0,0,0,.45), 0 60px 80px rgba(0,0,0,.65); }
+#plane::before { content: ""; position: absolute; inset: -11px; border-radius: 16px; pointer-events: none; z-index: 1; background: linear-gradient(115deg, rgba(255,255,255,.28), transparent 32%, transparent 70%, rgba(0,0,0,.18)); }
+#boardWrap::after { content: ""; position: absolute; left: 4%; right: 4%; bottom: -9%; height: 14%; background: radial-gradient(closest-side, rgba(0,0,0,.55), transparent); z-index: -1; filter: blur(4px); }
+.cell { position: absolute; border-radius: 6px; z-index: 2; box-shadow: inset 0 3px 0 rgba(255,255,255,.55), inset 3px 0 0 rgba(255,255,255,.25), inset 0 -6px 0 rgba(0,0,0,.22), inset -3px 0 0 rgba(0,0,0,.12), 0 0 0 1px rgba(80,50,0,.35); }
 .cell.flash { animation: flash .8s ease 2; }
 @keyframes flash { 50% { background: rgba(255,255,255,.7); box-shadow: 0 0 0 5px var(--sun) inset; } }
 .cell.pick { cursor: pointer; background: rgba(255,204,51,.3); box-shadow: 0 0 0 4px var(--sun) inset; animation: pickp .8s infinite alternate; }
@@ -219,7 +227,7 @@ body:has(#game.on) .homeBgm { display: none; }
 
 /* 세로 화면 (폰) */
 @media (max-aspect-ratio: 4/3), (max-width: 900px) {
-  :root { --tilt: 10deg; }
+  :root { --tilt: 15deg; }
   #game { height: auto; min-height: 100vh; overflow: visible; display: none; padding-bottom: 190px; }
   #game.on { display: flex; flex-direction: column; align-items: stretch; gap: 12px; padding-top: 10px; }
   #banner { position: relative; left: auto; top: auto; transform: none; max-width: none; margin: 44px 10px 0; border-radius: 20px; }
@@ -245,6 +253,8 @@ body:has(#game.on) .homeBgm { display: none; }
   #center #tray { width: 104px; height: 104px; border-width: 4px; }
   #tools { top: 10px; left: 10px; right: auto; }
   .logo { height: 24px; position: absolute; }
+  #lvTag { padding: 4px 7px; font-size: 13px; } #lvTag small { display: none; }
+  #tools { gap: 5px; } #tools button { font-size: 12.5px; padding: 6px 8px; }
   .sheet { padding: 14px; }
   #keys button { min-width: 64px; height: 62px; font-size: 22px; }
   .btn { font-size: 17px; padding: 12px 16px; }
@@ -357,9 +367,17 @@ body:has(#game.on) .homeBgm { display: none; }
 /* 난이도 */
 .lvsel { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; align-items: center; }
 .lvsel .lt { font-family: GB; font-size: 18px; margin-right: 4px; }
-.lvsel button { font-size: 19px; padding: 9px 16px; background: rgba(255,255,255,.12); color: #fff; border: 3px solid rgba(255,255,255,.35); border-radius: 14px; }
-.lvsel button small { display: block; font-family: GM; font-size: 12px; opacity: .8; }
-.lvsel button.sel { background: var(--sun); color: var(--ink); border-color: #fff3c4; }
+.lvsel { gap: 14px; }
+.lvsel button.lv { position: relative; width: 112px; padding: 0 0 6px; background: none; border: 0; color: #fff; font-family: GB; filter: saturate(.55) brightness(.8); transition: transform .2s, filter .2s; }
+.lvsel button.lv:hover { filter: saturate(.85) brightness(.95); transform: translateY(-3px); }
+.lvsel button.lv svg { width: 84px; height: 96px; display: block; margin: 0 auto -16px; filter: drop-shadow(0 6px 4px rgba(0,0,0,.45)); }
+.lvsel .rib { position: relative; display: block; margin: 0 auto; width: 108px; padding: 5px 0 6px; font-size: 21px; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.45); background: linear-gradient(var(--c1), var(--c2)); border: 2px solid #fff; border-radius: 8px; box-shadow: 0 4px 0 rgba(0,0,0,.35); clip-path: polygon(0 0, 100% 0, 94% 50%, 100% 100%, 0 100%, 6% 50%); }
+.lvsel button.lv small { display: block; font-family: GM; font-size: 12px; opacity: .85; margin-top: 5px; color: #fff; }
+.lvsel button.lv.sel { filter: none; transform: translateY(-6px) scale(1.08); }
+.lvsel button.lv.sel svg { animation: lvglow 1.4s ease-in-out infinite alternate; }
+.lvsel button.lv.sel::before { content: "선택!"; position: absolute; top: -12px; right: 2px; z-index: 2; font-size: 13px; color: var(--ink); background: var(--sun); border: 2px solid #fff; border-radius: 99px; padding: 1px 8px; box-shadow: 0 2px 0 rgba(0,0,0,.3); }
+@keyframes lvglow { from { filter: drop-shadow(0 6px 4px rgba(0,0,0,.45)) drop-shadow(0 0 4px var(--c1)); } to { filter: drop-shadow(0 6px 4px rgba(0,0,0,.45)) drop-shadow(0 0 16px var(--c1)); } }
+@media (max-width: 600px) { .lvsel button.lv { width: 96px; } .lvsel button.lv svg { width: 70px; height: 80px; } .lvsel .rib { width: 92px; font-size: 18px; } .lvsel .lt { display: none; } #home .modes .btn { min-width: 0; width: min(330px, 92vw); } }
 #lvTag { background: rgba(255,255,255,.9); color: var(--ink); font-family: GB; border-radius: 10px; padding: 6px 10px; font-size: 14px; }
 .prog.n16 { gap: 2px; } .prog.n16 i { height: 10px; border-radius: 3px; }
 #keys button.nct { background: #f3f0f8; color: #7a6c93; border-style: dashed; }
@@ -379,9 +397,9 @@ body:has(#game.on) .homeBgm { display: none; }
   <div class="hero"><img src="img/board.png" alt="찐찐마블 게임판"></div>
   <div class="lvsel" id="lvHome"></div>
   <div class="modes">
-    <button class="btn" onclick="go('setup')">모둠 게임<small>한 화면에서 2~4명이 함께</small></button>
-    <button class="btn orange" onclick="openOnline()">친구랑 온라인으로<small>각자 기기로 방 코드 입장 (최대 4명)</small></button>
-    <button class="btn violet" onclick="startSolo()">혼자 작곡 연습<small id="soloSmall">주사위만 굴려 8마디 완성</small></button>
+    <button class="btn" onclick="go('setup')"><span class="mi"><svg viewBox="0 0 48 48"><circle cx="16" cy="15" r="7" fill="#3b82f6" stroke="#fff" stroke-width="2.5"/><path d="M4 38c0-8 5-13 12-13s12 5 12 13z" fill="#3b82f6" stroke="#fff" stroke-width="2.5"/><circle cx="32" cy="15" r="7" fill="#e5484d" stroke="#fff" stroke-width="2.5"/><path d="M20 38c0-8 5-13 12-13s12 5 12 13z" fill="#e5484d" stroke="#fff" stroke-width="2.5"/><g transform="translate(28 26) scale(.48)"><rect x="3" y="3" width="34" height="34" rx="9" fill="#f0303c" stroke="#fff" stroke-width="3"/><circle cx="12.5" cy="12.5" r="3.6" fill="#fff"/><circle cx="20" cy="20" r="3.6" fill="#ffd23f"/><circle cx="27.5" cy="27.5" r="3.6" fill="#fff"/></g></svg></span>모둠 게임<small>한 화면에서 2~4명이 함께</small></button>
+    <button class="btn orange" onclick="openOnline()"><span class="mi"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18" fill="#2bb3ff" stroke="#fff" stroke-width="2.5"/><path d="M6 24h36M24 6c-7 8-7 28 0 36M24 6c7 8 7 28 0 36" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M27 3l-9 21h8l-5 21 15-26h-9l7-16z" fill="#ffd23f" stroke="#b56a00" stroke-width="2" stroke-linejoin="round"/></svg></span>친구랑 온라인으로<small>각자 기기로 방 코드 입장 (최대 4명)</small></button>
+    <button class="btn violet" onclick="startSolo()"><span class="mi"><svg viewBox="0 0 48 48"><path d="M18 34V10l22-5v24" fill="none" stroke="#6d4bc4" stroke-width="4.5" stroke-linejoin="round"/><ellipse cx="13" cy="35" rx="7" ry="5.5" fill="#6d4bc4" transform="rotate(-20 13 35)"/><ellipse cx="35" cy="30" rx="7" ry="5.5" fill="#6d4bc4" transform="rotate(-20 35 30)"/><path d="M40 39l2 4 4 1-4 1-2 4-2-4-4-1 4-1z" fill="#ffb800"/></svg></span>혼자 작곡 연습<small id="soloSmall">주사위만 굴려 8마디 완성</small></button>
   </div>
 </section>
 
@@ -634,8 +652,20 @@ function doCopies(p) {
   return '';
 }
 const COPYMSG = { mot: '🔁 <b>동기 반복!</b> 1~2마디가 5~6마디로 복사됐어요.', phr: '🔁 <b>작은악절 반복!</b> 1~4마디가 9~12마디로 복사됐어요.' };
+// 난이도 방패 문장 (별 1·2·3개 + 칼·왕관)
+const LVC = { basic: ['#35c46a', '#178a45'], adv: ['#4f8dff', '#2a4fc4'], chal: ['#ff5a5f', '#b3122a'] };
+function lvEmblem(l) {
+  const [a, b] = LVC[l], n = { basic: 1, adv: 2, chal: 3 }[l], id = 'sg' + l;
+  const star = (x, y, r) => { let d = ''; for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * .45 : r, t = Math.PI / 5 * i - Math.PI / 2; d += (i ? 'L' : 'M') + (x + rr * Math.cos(t)).toFixed(1) + ' ' + (y + rr * Math.sin(t)).toFixed(1); } return `<path d="${d}Z" fill="#ffd23f" stroke="#8a5200" stroke-width="1.6" stroke-linejoin="round"/>`; };
+  const pos = { 1: [[42, 52, 15]], 2: [[30, 52, 12], [54, 52, 12]], 3: [[42, 40, 12], [26, 62, 11], [58, 62, 11]] }[n];
+  const top = l === 'chal' ? '<path d="M24 14l8 8 10-12 10 12 8-8-3 16H27z" fill="#ffd23f" stroke="#8a5200" stroke-width="2" stroke-linejoin="round"/>' : l === 'adv' ? '<path d="M42 4l6 10H36z" fill="#e8f0ff" stroke="#fff" stroke-width="1.5"/>' : '';
+  return `<svg viewBox="0 0 84 96"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>
+    <path d="M42 8l32 10v28c0 22-14 36-32 44C24 82 10 68 10 46V18z" fill="#ffcc33" stroke="#8a5200" stroke-width="3"/>
+    <path d="M42 15l25 8v23c0 18-11 30-25 37C28 76 17 64 17 46V23z" fill="url(#${id})"/>
+    <path d="M42 15l25 8v9c-9-4-17-5-25-5s-16 1-25 5v-9z" fill="rgba(255,255,255,.3)"/>${top}${pos.map(p => star(...p)).join('')}</svg>`;
+}
 function lvButtons(el, onPick) {
-  $(el).innerHTML = `<span class="lt">난이도</span>` + ['basic', 'adv', 'chal'].map(l => `<button class="${l === selLV ? 'sel' : ''}" data-l="${l}">${LVNAME[l]}<small>${LVSMALL[l]}</small></button>`).join('');
+  $(el).innerHTML = `<span class="lt">난이도</span>` + ['basic', 'adv', 'chal'].map(l => `<button class="lv ${l === selLV ? 'sel' : ''}" data-l="${l}" style="--c1:${LVC[l][0]};--c2:${LVC[l][1]}">${lvEmblem(l)}<span class="rib">${LVNAME[l]}</span><small>${LVSMALL[l]}</small></button>`).join('');
   $(el).querySelectorAll('button').forEach(b => b.onclick = () => { selLV = b.dataset.l; lsSet('jjinLv', selLV); lvButtons(el, onPick); onPick && onPick(); });
 }
 function lvHomeUI() { lvButtons('lvHome', lvHomeUI); $('soloSmall').textContent = selLV === 'basic' ? '주사위만 굴려 8마디 완성' : '주사위만 굴려 16마디 완성'; }
@@ -1105,7 +1135,7 @@ function buildBoard() {
 }
 function show() {
   if (!G) return;
-  LV = G.lv || 'basic'; $('lvTag').textContent = '난이도 ' + LVNAME[LV];
+  LV = G.lv || 'basic'; $('lvTag').innerHTML = '<small>난이도 </small>' + LVNAME[LV];
   if (!$('game').classList.contains('on')) go('game');
   if (builtGid !== G.gid) buildBoard();
   if (G.fx.seq > fxSeen) { fxSeen = G.fx.seq; G.fx.kind === 'cele' ? celebrate() : sfx(G.fx.kind); if (G.fx.st) showStamp(G.fx.st); if (G.fx.ev) playEv(G.fx.ev); }
