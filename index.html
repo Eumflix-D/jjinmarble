@@ -604,7 +604,7 @@ function nextBar(bars) { for (let i = 0; i < NF(); i++) if (!bars[i]) return i; 
 function lastBar(bars) { for (let i = NF() - 1; i >= 0; i--) if (bars[i]) return i; return -1; }
 
 // ───────── 난이도 (기본 / 심화 / 도전) ─────────
-// 기본 = 8마디(지금 게임 그대로). 심화·도전 = 16마디, 동기 반복(1~2→5~6), 작은악절 반복(1~4→9~12), 마지막 음은 도.
+// 기본 = 8마디(지금 게임 그대로). 심화·도전 = 16마디, 작은악절 반복(1~4→9~12), 마지막 음은 도.
 let LV = 'basic', selLV = ['basic', 'adv', 'chal'].includes(lsGet('jjinLv')) ? lsGet('jjinLv') : 'basic';
 const LVNAME = { basic: '기본', adv: '심화', chal: '도전' }, LVSMALL = { basic: '8마디', adv: '16마디', chal: '🔥 비화성음 · 화음 고르기' };
 const ADV = ['I', 'vi', 'IV', 'iii', 'I', 'vi', 'IV', 'V', 'I', 'vi', 'IV', 'iii', 'IV', 'ii', 'V', 'I'];
@@ -622,7 +622,7 @@ function chordAt(bars, i, fl) {
   return null;
 }
 // 아직 안 한 반복이 이 마디로 복사될 예정이면 원본 마디 번호
-function copySrc(i, fl) { if (LV === 'basic' || !fl) return null; if (!fl.mot && (i === 4 || i === 5)) return i - 4; if (!fl.phr && i >= 8 && i <= 11) return i - 8; return null; }
+function copySrc(i, fl) { if (LV === 'basic' || !fl) return null; if (!fl.phr && i >= 8 && i <= 11) return i - 8; return null; }
 const canFollow = (a, b) => !a || !b || (a !== b && (b === 'I' || NEXTCH[a].includes(b)));
 const nextList = a => CHS.filter(c => c !== a && (c === 'I' || NEXTCH[a].includes(c))).join(' · ');
 const WHITE = [0, 2, 4, 5, 7, 9, 11], isWhite = m => WHITE.includes(((m % 12) + 12) % 12);
@@ -695,7 +695,7 @@ function barErr(bars, bi, bar, fl) {
   if (LV !== 'basic' && bi === NB() - 1) { const l = ns[lastNoteIdx(bar)]; if (l !== 60 && l !== 72) return '마지막 음은 꼭 낮은 도나 높은 도로 끝내요'; }
   return '';
 }
-function copyDst(bi, fl) { const d = []; if (LV === 'basic' || !fl) return d; if (!fl.mot && bi <= 1) d.push(bi + 4); if (!fl.phr && bi <= 3) d.push(bi + 8); return d; }
+function copyDst(bi, fl) { const d = []; if (LV === 'basic' || !fl) return d; if (!fl.phr && bi <= 3) d.push(bi + 8); return d; }
 // 마디 at이 비화성음으로 끝날 때 다음 마디가 이어질 수 있는지 (안 되면 이유)
 function carryFeas(tmp, at, fl) {
   const opts = carryOf(tmp[at], chordAt(tmp, at, fl)); if (!opts) return '';
@@ -710,11 +710,10 @@ function carryFeas(tmp, at, fl) {
 function doCopies(p) {
   if (LV === 'basic') return '';
   const b = p.bars, cp = x => Object.assign(JSON.parse(JSON.stringify(x)), { cp: 1 });
-  if (!p.mot && b.slice(0, 4).every(Boolean) && !b[4] && !b[5]) { p.mot = true; b[4] = cp(b[0]); b[5] = cp(b[1]); return 'mot'; }
   if (!p.phr && b.slice(0, 8).every(Boolean) && b.slice(8, 12).every(x => !x)) { p.phr = true; for (let i = 0; i < 4; i++) b[8 + i] = cp(b[i]); return 'phr'; }
   return '';
 }
-const COPYMSG = { mot: '🔁 <b>동기 반복!</b> 1~2마디가 5~6마디로 복사됐어요.', phr: '🔁 <b>작은악절 반복!</b> 1~4마디가 9~12마디로 복사됐어요.' };
+const COPYMSG = { phr: '🔁 <b>작은악절 반복!</b> 1~4마디가 9~12마디로 복사됐어요.' };
 // 난이도 방패 문장 (별 1·2·3개 + 칼·왕관)
 const LVC = { basic: ['#35c46a', '#178a45'], adv: ['#4f8dff', '#2a4fc4'], chal: ['#ff5a5f', '#b3122a'] };
 function lvEmblem(l) {
@@ -733,7 +732,7 @@ function lvButtons(el, onPick) {
 }
 function lvHomeUI() {}
 // 모드 먼저 → 난이도 고르기 화면
-const LVDESC = { basic: '8마디 · 화음이 정해져 있어요<br>화음 음으로만 채워요 (1탄 규칙)', adv: '16마디 · 화음이 정해져 있어요<br><b>동기 반복</b>(1~2→5~6) · <b>작은악절 반복</b>(1~4→9~12)<br>마지막 음은 낮은 도나 높은 도', chal: '16마디 · <b>화음을 직접</b> 골라요 (규칙 1·2번)<br><b>비화성음</b>(지나가는 음·이웃하는 음)도 써요<br>반복·마지막 음 도는 심화와 같아요' };
+const LVDESC = { basic: '8마디 · 화음이 정해져 있어요<br>화음 음으로만 채워요 (1탄 규칙)', adv: '16마디 · 화음이 정해져 있어요<br><b>작은악절 반복</b>(1~4→9~12)<br>마지막 음은 낮은 도나 높은 도', chal: '16마디 · <b>화음을 직접</b> 골라요 (규칙 1·2번)<br><b>비화성음</b>(지나가는 음·이웃하는 음)도 써요<br>반복·마지막 음 도는 심화와 같아요' };
 const MODENAME = { setup: '모둠 게임', online: '친구랑 온라인으로', solo: '혼자 작곡 연습' };
 let pendMode = 'setup';
 function pickLevel(mode) { pendMode = mode; $('lvTitle').innerHTML = `<small>${MODENAME[mode]}</small>난이도를 골라요`; levelUI(); go('level'); }
@@ -1046,7 +1045,6 @@ function showRules() {
   · <b>공격</b>: 상대 한 명이 마지막으로 채운 마디를 지워요.<br>
   · <b>교환</b>: 원하면 상대와 악보를 통째로 바꿔요(상대는 거절 못 해요).<br>
   ${LV === 'basic' ? `· 8마디는 온음표 '도'로 정해져 있어요. 7마디까지 먼저 채운 사람이 1등!` : `· <b>${LVNAME[LV]}</b>: 16마디를 먼저 다 채운 사람이 1등! 마지막 음은 낮은 도나 높은 도.<br>
-  · <b>동기 반복</b>: 1~4마디를 다 채우면 바로 1~2마디가 5~6마디로 복사돼요(한 번만).<br>
   · <b>작은악절 반복</b>: 1~8마디를 다 채우면 바로 1~4마디가 9~12마디로 복사돼요(한 번만).${LV === 'chal' ? `<br>
   · <b>화음 고르기</b>: 1·16마디 I, 8·15마디 V는 정해져 있고, 나머지는 채우기 전에 직접 골라요.<br>
   &nbsp;&nbsp;[규칙 1번] 같은 화음을 연달아 쓸 수 없어요. [규칙 2번] I는 어디에나 와요. I→ii·iii·IV·V·vi / ii→iii·IV·V·vi / iii→ii·IV·V·vi / IV→ii·iii·V·vi / V→I·ii·iii / vi→ii·IV·V<br>
@@ -1129,7 +1127,7 @@ function afterFill() {
   } else {
     // 1~4(또는 1~8)마디를 다 채우면 바로 반복 복사 → 알림 보여 주고 다음 차례(주사위)로
     const cp = doCopies(p);
-    if (cp) { fx('buff', null, buffEv(cp, p, p.name)); G.msg = `${p.name}: ${cp === 'mot' ? '1~4마디' : '1~8마디'}를 다 채웠어요!<br>` + COPYMSG[cp]; setPhase('msg', 3800); }
+    if (cp) { fx('buff', null, buffEv(cp, p, p.name)); G.msg = `${p.name}: 1~8마디를 다 채웠어요!<br>` + COPYMSG[cp]; setPhase('msg', 3800); }
     else nextTurn();
   }
 }
@@ -1255,12 +1253,12 @@ function playEv(ev) {
   }
 }
 function buffEv(kind, p, name) {
-  const src = kind === 'mot' ? [0, 1] : [0, 1, 2, 3], d0 = kind === 'mot' ? 4 : 8;
+  const src = [0, 1, 2, 3], d0 = 8;
   return { type: 'buff', kind, name, bars: src.map(i => p.bars[i]), d0 };
 }
 function playBuff(ev) {
   const box = $('evt'), n = ev.bars.length, chip = (b, i, k) => `<div class="ch" ${k != null ? `style="animation-delay:${.9 + k * .15}s"` : ''}><b>${i + 1}</b>${oneBarSVG(b)}</div>`;
-  box.innerHTML = `<div class="evc buff"><span class="tag">✨ BUFF 획득! ✨</span><div class="bt">${ev.kind === 'mot' ? '동기 반복' : '작은악절 반복'}</div>
+  box.innerHTML = `<div class="evc buff"><span class="tag">✨ BUFF 획득! ✨</span><div class="bt">작은악절 반복</div>
     <div class="row">${ev.bars.map((b, i) => chip(b, i)).join('')}</div><div class="arr">▼ 복사! ▼</div>
     <div class="row dst">${ev.bars.map((b, i) => chip(b, ev.d0 + i, i)).join('')}</div>
     <div class="evf">${ev.name ? ev.name + ' ' : ''}+${n}마디 자동 완성! (${ev.d0 + 1}~${ev.d0 + n}마디)</div></div>`;
@@ -1530,7 +1528,7 @@ async function soloRoll() {
     else {
       const cp = doCopies(solo);
       if (cp) { drawSolo(); playBuff(buffEv(cp, solo, '')); }
-      $('soloRoll').disabled = false; $('soloMsg').innerHTML = (cp ? `${cp === 'mot' ? '1~4마디' : '1~8마디'}를 다 채웠어요! ` + COPYMSG[cp] + '<br>' : '좋아요! ') + `이제 ${nextBar(solo.bars) + 1}마디 차례예요. 주사위를 굴려요!`;
+      $('soloRoll').disabled = false; $('soloMsg').innerHTML = (cp ? `1~8마디를 다 채웠어요! ` + COPYMSG[cp] + '<br>' : '좋아요! ') + `이제 ${nextBar(solo.bars) + 1}마디 차례예요. 주사위를 굴려요!`;
     }
   }, { ch, fl: solo });
   if (LV === 'chal' && !fixedCh(bi)) chordAsk(solo.bars, bi, solo, `${bi + 1}마디 화음 고르기`, fill);
