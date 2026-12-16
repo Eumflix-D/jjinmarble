@@ -1124,15 +1124,17 @@ function apply(a, from) {
   if (a.t === 'roll' && G.phase === 'iroll') {
     const d1 = 1 + rnd(6), d2 = 1 + rnd(6), dbl = d1 === d2;
     fx(null, null, { type: 'idice', d1, d2, dbl, name: p.name });
-    if (dbl) { p.skip = 0; G.msg = `🎉 <b>더블(${d1}·${d2})</b>! 무인도 탈출! 이제 주사위를 굴려요.`; setPhase('iwait'); push(); const ps = G.pseq; setTimeout(() => { if (G && G.pseq === ps) { setPhase('roll'); push(); } }, 3800); }
-    else { p.skip--; G.msg = `${d1}·${d2}… 더블이 아니에요. 🏝 ${p.skip ? `한 번 더 쉬어요.` : '다음 차례엔 나갈 수 있어요.'}`; setPhase('msg', 3900); push(); }
+    const after = dbl ? `🎉 <b>더블(${d1}·${d2})</b>! 무인도 탈출! 이제 주사위를 굴려요.` : `${d1}·${d2}… 더블이 아니에요. 🏝 ${p.skip > 1 ? `한 번 더 쉬어요.` : '다음 차례엔 나갈 수 있어요.'}`;
+    G.msg = '🎲 데굴데굴… 더블이 나올까?';
+    if (dbl) { p.skip = 0; setPhase('iwait'); push(); const ps = G.pseq; setTimeout(() => { if (G && G.pseq === ps) { G.msg = after; push(); } }, 1850); setTimeout(() => { if (G && G.pseq === ps) { setPhase('roll'); push(); } }, 3800); }
+    else { p.skip--; setPhase('msg', 3900); push(); const ps = G.pseq; setTimeout(() => { if (G && G.pseq === ps) { G.msg = after; push(); } }, 1850); }
     return;
   }
   if (a.t === 'roll' && G.phase === 'roll') {
     const n = 1 + rnd(6), path = [], pow = Math.max(0, Math.min(100, +a.pow || 50)), D = rollDur(pow); for (let k = 1; k <= n; k++) path.push((p.pos + k) % 30);
     G.anim = { seq: G.anim.seq + 1, p: G.turn, n, path, pow }; p.pos = path[path.length - 1];
-    G.msg = `<b>${n}</b>! ${n}칸 앞으로 가요.`; setPhase('moving'); push();
-    const ps = G.pseq; setTimeout(() => { if (G && G.pseq === ps) { land(); push(); } }, D * 1000 + 300 + 260 * n + 350); return;
+    G.msg = '🎲 데굴데굴… 몇이 나올까?'; setPhase('moving'); push();
+    const ps = G.pseq; setTimeout(() => { if (G && G.pseq === ps) { G.msg = `<b>${n}</b>! ${n}칸 앞으로 가요.`; push(); } }, D * 1000 + 150); setTimeout(() => { if (G && G.pseq === ps) { land(); push(); } }, D * 1000 + 300 + 260 * n + 350); return;
   }
   if (a.t === 'pick' && G.phase === 'space' && a.cell >= 0 && a.cell < 30) {
     const from = p.pos; p.pos = a.cell; p.space = false; G.anim = { seq: G.anim.seq + 1, p: G.turn, n: 0, path: [a.cell], fly: true, from };
