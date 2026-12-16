@@ -364,6 +364,23 @@ body:has(#game.on) .homeBgm { display: none; }
 @keyframes toss { 0%, 60%, 100% { transform: translateY(40%) rotate(0); } 30% { transform: translateY(-90%) rotate(270deg); } }
 @media (max-width: 600px) { .hf { height: 17vh; } .hf.hr img { margin-left: -12px; } .td { width: 24px; height: 24px; } }
 @media (max-width: 1250px) and (min-width: 901px) and (min-aspect-ratio: 4/3) { #tools { top: 84px; right: auto; left: 50%; transform: translateX(-50%); } }
+/* 난이도 화면 */
+#level { flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 30px 16px; text-align: center; }
+#level h2 { font-size: 36px; text-shadow: 0 3px 0 rgba(0,0,0,.35); }
+#level h2 small { display: block; font-family: GM; font-size: 18px; opacity: .8; margin-bottom: 6px; }
+.lvsel.big { gap: 26px; margin-top: 10px; }
+.lvsel.big button.lv { width: 170px; }
+.lvsel.big button.lv svg { width: 140px; height: 160px; margin-bottom: -24px; }
+.lvsel.big .rib { width: 160px; font-size: 28px; padding: 7px 0 8px; }
+.lvsel.big button.lv small { font-size: 14px; }
+.lvsel.big button.lv.sel::before { font-size: 15px; top: -6px; right: 10px; }
+.lvdesc { min-height: 96px; max-width: 560px; font-size: 18px; line-height: 1.6; background: rgba(10,12,40,.55); border: 2px solid rgba(255,255,255,.2); border-radius: 18px; padding: 12px 22px; }
+.lvdesc .ln { font-family: GB; font-size: 22px; }
+#level .btn { font-size: 22px; padding: 14px 30px; }
+@media (max-width: 600px) { .lvsel.big { gap: 8px; } .lvsel.big button.lv { width: 112px; } .lvsel.big button.lv svg { width: 92px; height: 106px; margin-bottom: -16px; } .lvsel.big .rib { width: 106px; font-size: 21px; } .lvdesc { font-size: 15px; } #level h2 { font-size: 28px; } }
+#home .modes .btn { font-size: 26px; letter-spacing: -.5px; }
+#home .modes .btn.orange, #home .modes .btn.violet { text-shadow: 0 2px 0 rgba(0,0,0,.35), 0 0 1px rgba(0,0,0,.5); }
+#home .modes .btn:not(.orange):not(.violet) { text-shadow: 0 2px 0 rgba(255,255,255,.7); }
 /* 난이도 */
 .lvsel { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; align-items: center; }
 .lvsel .lt { font-family: GB; font-size: 18px; margin-right: 4px; }
@@ -377,7 +394,7 @@ body:has(#game.on) .homeBgm { display: none; }
 .lvsel button.lv.sel svg { animation: lvglow 1.4s ease-in-out infinite alternate; }
 .lvsel button.lv.sel::before { content: "선택!"; position: absolute; top: -12px; right: 2px; z-index: 2; font-size: 13px; color: var(--ink); background: var(--sun); border: 2px solid #fff; border-radius: 99px; padding: 1px 8px; box-shadow: 0 2px 0 rgba(0,0,0,.3); }
 @keyframes lvglow { from { filter: drop-shadow(0 6px 4px rgba(0,0,0,.45)) drop-shadow(0 0 4px var(--c1)); } to { filter: drop-shadow(0 6px 4px rgba(0,0,0,.45)) drop-shadow(0 0 16px var(--c1)); } }
-@media (max-width: 600px) { .lvsel button.lv { width: 96px; } .lvsel button.lv svg { width: 70px; height: 80px; } .lvsel .rib { width: 92px; font-size: 18px; } .lvsel .lt { display: none; } #home .modes .btn { min-width: 0; width: min(330px, 92vw); } }
+@media (max-width: 600px) { .lvsel button.lv { width: 96px; } .lvsel button.lv svg { width: 70px; height: 80px; } .lvsel .rib { width: 92px; font-size: 18px; } .lvsel .lt { display: none; } #home .modes .btn { min-width: 0; width: min(330px, 92vw); font-size: 23px; } }
 #lvTag { background: rgba(255,255,255,.9); color: var(--ink); font-family: GB; border-radius: 10px; padding: 6px 10px; font-size: 14px; }
 .prog.n16 { gap: 2px; } .prog.n16 i { height: 10px; border-radius: 3px; }
 #keys button.nct { background: #f3f0f8; color: #7a6c93; border-style: dashed; }
@@ -395,11 +412,20 @@ body:has(#game.on) .homeBgm { display: none; }
 <section id="home" class="screen on">
   <div class="trow"><div class="hf hl"><img src="img/fig1.png" alt="두목"><span class="td d1"><svg viewBox="0 0 40 40"><rect x="3" y="3" width="34" height="34" rx="9" fill="#f0303c" stroke="#ffd23f" stroke-width="3"/><circle cx="12.5" cy="12.5" r="3.6" fill="#fff"/><circle cx="20" cy="20" r="3.6" fill="#ffd23f"/><circle cx="27.5" cy="27.5" r="3.6" fill="#fff"/></svg></span></div><img class="title" src="img/jjin_logo.png" alt="랜덤 작곡 게임 찐찐마블"><div class="hf hr"><img src="img/fig2.png" alt=""><img src="img/fig3.png" alt=""><span class="td d2"><svg viewBox="0 0 40 40"><rect x="3" y="3" width="34" height="34" rx="9" fill="#f0303c" stroke="#ffd23f" stroke-width="3"/><circle cx="12.5" cy="12.5" r="3.6" fill="#fff"/><circle cx="20" cy="20" r="3.6" fill="#ffd23f"/><circle cx="27.5" cy="27.5" r="3.6" fill="#fff"/></svg></span><span class="td d3"><svg viewBox="0 0 40 40"><rect x="3" y="3" width="34" height="34" rx="9" fill="#f0303c" stroke="#ffd23f" stroke-width="3"/><circle cx="12.5" cy="12.5" r="3.6" fill="#fff"/><circle cx="20" cy="20" r="3.6" fill="#ffd23f"/><circle cx="27.5" cy="27.5" r="3.6" fill="#fff"/></svg></span></div></div>
   <div class="hero"><img src="img/board.png" alt="찐찐마블 게임판"></div>
-  <div class="lvsel" id="lvHome"></div>
   <div class="modes">
-    <button class="btn" onclick="go('setup')"><span class="mi"><svg viewBox="0 0 48 48"><circle cx="16" cy="15" r="7" fill="#3b82f6" stroke="#fff" stroke-width="2.5"/><path d="M4 38c0-8 5-13 12-13s12 5 12 13z" fill="#3b82f6" stroke="#fff" stroke-width="2.5"/><circle cx="32" cy="15" r="7" fill="#e5484d" stroke="#fff" stroke-width="2.5"/><path d="M20 38c0-8 5-13 12-13s12 5 12 13z" fill="#e5484d" stroke="#fff" stroke-width="2.5"/><g transform="translate(28 26) scale(.48)"><rect x="3" y="3" width="34" height="34" rx="9" fill="#f0303c" stroke="#fff" stroke-width="3"/><circle cx="12.5" cy="12.5" r="3.6" fill="#fff"/><circle cx="20" cy="20" r="3.6" fill="#ffd23f"/><circle cx="27.5" cy="27.5" r="3.6" fill="#fff"/></g></svg></span>모둠 게임<small>한 화면에서 2~4명이 함께</small></button>
-    <button class="btn orange" onclick="openOnline()"><span class="mi"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18" fill="#2bb3ff" stroke="#fff" stroke-width="2.5"/><path d="M6 24h36M24 6c-7 8-7 28 0 36M24 6c7 8 7 28 0 36" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M27 3l-9 21h8l-5 21 15-26h-9l7-16z" fill="#ffd23f" stroke="#b56a00" stroke-width="2" stroke-linejoin="round"/></svg></span>친구랑 온라인으로<small>각자 기기로 방 코드 입장 (최대 4명)</small></button>
-    <button class="btn violet" onclick="startSolo()"><span class="mi"><svg viewBox="0 0 48 48"><path d="M18 34V10l22-5v24" fill="none" stroke="#6d4bc4" stroke-width="4.5" stroke-linejoin="round"/><ellipse cx="13" cy="35" rx="7" ry="5.5" fill="#6d4bc4" transform="rotate(-20 13 35)"/><ellipse cx="35" cy="30" rx="7" ry="5.5" fill="#6d4bc4" transform="rotate(-20 35 30)"/><path d="M40 39l2 4 4 1-4 1-2 4-2-4-4-1 4-1z" fill="#ffb800"/></svg></span>혼자 작곡 연습<small id="soloSmall">주사위만 굴려 8마디 완성</small></button>
+    <button class="btn" onclick="pickLevel('setup')"><span class="mi"><svg viewBox="0 0 48 48"><circle cx="16" cy="15" r="7" fill="#3b82f6" stroke="#fff" stroke-width="2.5"/><path d="M4 38c0-8 5-13 12-13s12 5 12 13z" fill="#3b82f6" stroke="#fff" stroke-width="2.5"/><circle cx="32" cy="15" r="7" fill="#e5484d" stroke="#fff" stroke-width="2.5"/><path d="M20 38c0-8 5-13 12-13s12 5 12 13z" fill="#e5484d" stroke="#fff" stroke-width="2.5"/><g transform="translate(28 26) scale(.48)"><rect x="3" y="3" width="34" height="34" rx="9" fill="#f0303c" stroke="#fff" stroke-width="3"/><circle cx="12.5" cy="12.5" r="3.6" fill="#fff"/><circle cx="20" cy="20" r="3.6" fill="#ffd23f"/><circle cx="27.5" cy="27.5" r="3.6" fill="#fff"/></g></svg></span>모둠 게임<small>한 화면에서 2~4명이 함께</small></button>
+    <button class="btn orange" onclick="pickLevel('online')"><span class="mi"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18" fill="#2bb3ff" stroke="#fff" stroke-width="2.5"/><path d="M6 24h36M24 6c-7 8-7 28 0 36M24 6c7 8 7 28 0 36" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M27 3l-9 21h8l-5 21 15-26h-9l7-16z" fill="#ffd23f" stroke="#b56a00" stroke-width="2" stroke-linejoin="round"/></svg></span>친구랑 온라인으로<small>각자 기기로 방 코드 입장 (최대 4명)</small></button>
+    <button class="btn violet" onclick="pickLevel('solo')"><span class="mi"><svg viewBox="0 0 48 48"><path d="M18 34V10l22-5v24" fill="none" stroke="#6d4bc4" stroke-width="4.5" stroke-linejoin="round"/><ellipse cx="13" cy="35" rx="7" ry="5.5" fill="#6d4bc4" transform="rotate(-20 13 35)"/><ellipse cx="35" cy="30" rx="7" ry="5.5" fill="#6d4bc4" transform="rotate(-20 35 30)"/><path d="M40 39l2 4 4 1-4 1-2 4-2-4-4-1 4-1z" fill="#ffb800"/></svg></span>혼자 작곡 연습<small id="soloSmall">주사위만 굴려 8마디 완성</small></button>
+  </div>
+</section>
+
+<section id="level" class="screen">
+  <h2 id="lvTitle">난이도를 골라요</h2>
+  <div class="lvsel big" id="lvBig"></div>
+  <div class="lvdesc" id="lvDesc"></div>
+  <div style="display:flex;gap:12px">
+    <button class="btn ghost" onclick="go('home')">처음으로</button>
+    <button class="btn" id="lvGo" onclick="levelGo()">다음 ▶</button>
   </div>
 </section>
 
@@ -665,10 +691,17 @@ function lvEmblem(l) {
     <path d="M42 15l25 8v9c-9-4-17-5-25-5s-16 1-25 5v-9z" fill="rgba(255,255,255,.3)"/>${top}${pos.map(p => star(...p)).join('')}</svg>`;
 }
 function lvButtons(el, onPick) {
-  $(el).innerHTML = `<span class="lt">난이도</span>` + ['basic', 'adv', 'chal'].map(l => `<button class="lv ${l === selLV ? 'sel' : ''}" data-l="${l}" style="--c1:${LVC[l][0]};--c2:${LVC[l][1]}">${lvEmblem(l)}<span class="rib">${LVNAME[l]}</span><small>${LVSMALL[l]}</small></button>`).join('');
+  $(el).innerHTML = `${el === 'lvBig' ? '' : '<span class="lt">난이도</span>'}` + ['basic', 'adv', 'chal'].map(l => `<button class="lv ${l === selLV ? 'sel' : ''}" data-l="${l}" style="--c1:${LVC[l][0]};--c2:${LVC[l][1]}">${lvEmblem(l)}<span class="rib">${LVNAME[l]}</span><small>${LVSMALL[l]}</small></button>`).join('');
   $(el).querySelectorAll('button').forEach(b => b.onclick = () => { selLV = b.dataset.l; lsSet('jjinLv', selLV); lvButtons(el, onPick); onPick && onPick(); });
 }
-function lvHomeUI() { lvButtons('lvHome', lvHomeUI); $('soloSmall').textContent = selLV === 'basic' ? '주사위만 굴려 8마디 완성' : '주사위만 굴려 16마디 완성'; }
+function lvHomeUI() { $('soloSmall').textContent = '주사위만 굴려 내 노래 완성'; }
+// 모드 먼저 → 난이도 고르기 화면
+const LVDESC = { basic: '8마디 · 화음이 정해져 있어요<br>화음 음으로만 채워요 (1탄 규칙)', adv: '16마디 · 화음이 정해져 있어요<br><b>동기 반복</b>(1~2→5~6) · <b>작은악절 반복</b>(1~4→9~12)<br>마지막 음은 낮은 도나 높은 도', chal: '16마디 · <b>화음을 직접</b> 골라요 (규칙 1·2번)<br><b>비화성음</b>(지나가는 음·이웃하는 음)도 써요<br>반복·마지막 음 도는 심화와 같아요' };
+const MODENAME = { setup: '모둠 게임', online: '친구랑 온라인으로', solo: '혼자 작곡 연습' };
+let pendMode = 'setup';
+function pickLevel(mode) { pendMode = mode; $('lvTitle').innerHTML = `<small>${MODENAME[mode]}</small>난이도를 골라요`; levelUI(); go('level'); }
+function levelUI() { lvButtons('lvBig', levelUI); $('lvDesc').innerHTML = `<b class="ln" style="color:${LVC[selLV][0]}">${LVNAME[selLV]}</b><br>${LVDESC[selLV]}`; $('lvGo').textContent = pendMode === 'solo' ? '시작! ▶' : '다음 ▶'; }
+function levelGo() { if (pendMode === 'setup') go('setup'); else if (pendMode === 'online') openOnline(); else startSolo(); }
 
 // ───────── 주사위 ─────────
 const PIPS = { 1: [[50, 50]], 2: [[28, 28], [72, 72]], 3: [[25, 25], [50, 50], [75, 75]], 4: [[28, 28], [72, 28], [28, 72], [72, 72]], 5: [[26, 26], [74, 26], [50, 50], [26, 74], [74, 74]], 6: [[28, 24], [72, 24], [28, 50], [72, 50], [28, 76], [72, 76]] };
