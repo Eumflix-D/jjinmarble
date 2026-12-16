@@ -512,6 +512,9 @@ function cellRect(i) {
   return { x: XS[c], y: YS[r], w: XS[c + 1] - XS[c], h: YS[r + 1] - YS[r] };
 }
 const $ = id => document.getElementById(id);
+// 저장(막힌 환경에서도 멈추지 않게)
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 const rnd = n => Math.floor(Math.random() * n);
 function go(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); if (id === 'home' && typeof lvHomeUI === 'function') lvHomeUI(); }
 function chordNotes(ch) { const out = []; for (let m = LOW; m <= HIGH; m++) if (TONES[ch].includes(m % 12)) out.push(m); return out; }
@@ -522,7 +525,7 @@ function lastBar(bars) { for (let i = NF() - 1; i >= 0; i--) if (bars[i]) return
 
 // ───────── 난이도 (기본 / 심화 / 도전) ─────────
 // 기본 = 8마디(지금 게임 그대로). 심화·도전 = 16마디, 동기 반복(1~2→5~6), 작은악절 반복(1~4→9~12), 마지막 음은 도.
-let LV = 'basic', selLV = ['basic', 'adv', 'chal'].includes(localStorage.getItem('jjinLv')) ? localStorage.getItem('jjinLv') : 'basic';
+let LV = 'basic', selLV = ['basic', 'adv', 'chal'].includes(lsGet('jjinLv')) ? lsGet('jjinLv') : 'basic';
 const LVNAME = { basic: '기본', adv: '심화', chal: '도전' }, LVSMALL = { basic: '8마디', adv: '16마디 · 반복', chal: '16마디 · 화음 고르기' };
 const ADV = ['I', 'vi', 'IV', 'iii', 'I', 'vi', 'IV', 'V', 'I', 'vi', 'IV', 'iii', 'IV', 'ii', 'V', 'I'];
 const CHFIX = { 0: 'I', 7: 'V', 14: 'V', 15: 'I' };
@@ -633,7 +636,7 @@ function doCopies(p) {
 const COPYMSG = { mot: '🔁 <b>동기 반복!</b> 1~2마디가 5~6마디로 복사됐어요.', phr: '🔁 <b>작은악절 반복!</b> 1~4마디가 9~12마디로 복사됐어요.' };
 function lvButtons(el, onPick) {
   $(el).innerHTML = `<span class="lt">난이도</span>` + ['basic', 'adv', 'chal'].map(l => `<button class="${l === selLV ? 'sel' : ''}" data-l="${l}">${LVNAME[l]}<small>${LVSMALL[l]}</small></button>`).join('');
-  $(el).querySelectorAll('button').forEach(b => b.onclick = () => { selLV = b.dataset.l; localStorage.setItem('jjinLv', selLV); lvButtons(el, onPick); onPick && onPick(); });
+  $(el).querySelectorAll('button').forEach(b => b.onclick = () => { selLV = b.dataset.l; lsSet('jjinLv', selLV); lvButtons(el, onPick); onPick && onPick(); });
 }
 function lvHomeUI() { lvButtons('lvHome', lvHomeUI); $('soloSmall').textContent = selLV === 'basic' ? '주사위만 굴려 8마디 완성' : '주사위만 굴려 16마디 완성'; }
 
@@ -715,9 +718,9 @@ function barNotes(bar, bx, mw, y0, sp, edit) {
 // ───────── 소리 (Web Audio) ─────────
 let AC = null;
 const BGM = new Audio('bgm.mp3'); BGM.loop = true; BGM.preload = 'auto'; const BGV = .32; BGM.volume = BGV;
-let bgmOn = localStorage.getItem('jjinBgm') !== '0', duckT = null;
+let bgmOn = lsGet('jjinBgm') !== '0', duckT = null;
 function bgmUI() { const on = bgmOn && (!BGM.paused || BGM.ducked); document.querySelectorAll('.bgmBtn').forEach(b => { b.textContent = on ? '음악 끄기' : '음악 켜기'; b.classList.toggle('off', !on); }); }
-function bgmToggle() { bgmOn = !(bgmOn && (!BGM.paused || BGM.ducked)); localStorage.setItem('jjinBgm', bgmOn ? '1' : '0'); if (!bgmOn) { BGM.pause(); BGM.ducked = false; } else if (BGM.listening) BGM.ducked = true; else BGM.play().catch(() => {}); bgmUI(); }
+function bgmToggle() { bgmOn = !(bgmOn && (!BGM.paused || BGM.ducked)); lsSet('jjinBgm', bgmOn ? '1' : '0'); if (!bgmOn) { BGM.pause(); BGM.ducked = false; } else if (BGM.listening) BGM.ducked = true; else BGM.play().catch(() => {}); bgmUI(); }
 function duck(sec) { clearTimeout(duckT); if (!BGM.paused) BGM.ducked = true; BGM.pause(); BGM.listening = true; bgmUI(); duckT = setTimeout(() => { BGM.listening = false; if (BGM.ducked && bgmOn) BGM.play().catch(() => {}); BGM.ducked = false; bgmUI(); }, sec * 1000 + 500); }
 addEventListener('pointerdown', e => { if (bgmOn && BGM.paused && !BGM.listening && !e.target.closest('.bgmBtn')) BGM.play().catch(() => {}); }, true);
 addEventListener('DOMContentLoaded', () => { bgmUI(); if (bgmOn) BGM.play().catch(() => {}); });
