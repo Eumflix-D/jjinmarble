@@ -419,6 +419,25 @@ body:has(#game.on) .homeBgm { display: none; }
 .lvsel button.lv[data-l=chal] svg { filter: drop-shadow(0 0 10px rgba(255,90,30,.75)) drop-shadow(0 6px 4px rgba(0,0,0,.45)); }
 .lvsel button.lv[data-l=chal]::after { content: "최고 난도"; position: absolute; top: 2px; left: 0; z-index: 2; font-family: MS, GB, sans-serif; font-size: 12px; color: #fff; background: linear-gradient(#ff6a3d, #c81e1e); border: 2px solid #fff; border-radius: 99px; padding: 1px 7px; box-shadow: 0 2px 0 rgba(0,0,0,.3); transform: rotate(-8deg); }
 @media (max-width: 600px) { .lvsel button.lv[data-l=chal] small { font-size: 10.5px; white-space: nowrap; letter-spacing: -.3px; } .lvsel button.lv[data-l=chal]::after { top: 16px; left: -6px; font-size: 10px; padding: 0 5px; } }
+.evc.buff { position: relative; overflow: hidden; text-align: center; color: #fff; width: min(620px, 92vw); background: radial-gradient(circle at 50% 28%, #2c3590, #120f3a 72%); border: 4px solid #7fd6ff; box-shadow: 0 0 40px rgba(127,214,255,.7), 0 20px 50px rgba(0,0,0,.5); }
+.evc.buff::before { content: ""; position: absolute; inset: -60%; background: repeating-conic-gradient(rgba(127,214,255,.16) 0 9deg, transparent 9deg 18deg); animation: bspin 7s linear infinite; z-index: 0; }
+.evc.buff > * { position: relative; z-index: 1; }
+.buff .tag { display: inline-block; font-family: MS, GB, sans-serif; font-size: 17px; color: #3a2000; background: linear-gradient(#fff3a8, #ffc21a); border: 2px solid #fff; border-radius: 99px; padding: 2px 14px; box-shadow: 0 0 14px #ffd23f; animation: trIn .5s .1s both; }
+.buff .bt { font-family: MS, GB, sans-serif; font-size: clamp(40px, 7vw, 66px); color: #effcff; text-shadow: 0 0 12px #7fd6ff, 0 0 30px #3aa8ff, 0 4px 0 #1b3f8a; margin: 2px 0 8px; animation: buffT .7s cubic-bezier(.2,1.6,.4,1) both; }
+.buff .row { display: flex; gap: 8px; justify-content: center; }
+.buff .ch { position: relative; width: min(118px, 20vw); background: #fffdf5; border-radius: 10px; padding: 2px; }
+.buff .ch svg { display: block; width: 100%; }
+.buff .ch b { position: absolute; top: -9px; left: -6px; font-family: MS, GB, sans-serif; font-size: 13px; background: #7fd6ff; color: #0b1a3a; border-radius: 99px; padding: 0 7px; }
+.buff .arr { font-size: 28px; color: #7fd6ff; line-height: 1.1; margin: 4px 0 6px; text-shadow: 0 0 10px #7fd6ff; animation: bbob .5s ease-in-out infinite alternate; }
+.buff .dst .ch { animation: bfly .6s cubic-bezier(.3,1.5,.5,1) both; }
+.buff .dst .ch::after { content: ""; position: absolute; inset: 0; border-radius: 10px; box-shadow: 0 0 0 3px #7fd6ff, 0 0 22px #7fd6ff; animation: bflash .9s both; animation-delay: inherit; }
+.buff .evf { opacity: 1; font-size: 22px; color: #ffe066; margin-top: 12px; text-shadow: 0 2px 0 rgba(0,0,0,.4); animation: trIn .5s 1.8s both; }
+@keyframes buffT { 0% { transform: scale(2.4); opacity: 0; filter: blur(6px); } 100% { transform: none; opacity: 1; filter: none; } }
+@keyframes bfly { 0% { transform: translateY(-110px) scale(.6); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes bflash { 0% { opacity: 0; } 35% { opacity: 1; } 100% { opacity: .55; } }
+@keyframes bspin { to { transform: rotate(360deg); } }
+@keyframes bbob { to { transform: translateY(5px); } }
+.prog i.cp { background: #7fd6ff; box-shadow: 0 0 8px #7fd6ff; }
 </style>
 </head>
 <body>
@@ -687,7 +706,7 @@ function carryFeas(tmp, at, fl) {
   if (fixedCh(nx)) return opts.some(x => isCT(x, nch)) ? '' : `${nx + 1}마디 화음 ${nch}에는 ${ol}${ga} 없어서 쓸 수 없어요`;
   return okChords(tmp, nx, fl).length ? '' : `${nx + 1}마디에 올 수 있는 화음이 없어져요`;
 }
-// 반복: 1~4마디 다 채우면 다음 턴에 1~2→5~6, 1~8마디 다 채우면 1~4→9~12 (한 번만)
+// 반복: 1~4마디 다 채우면 바로(교환으로 생기면 다음 턴 시작 때) 1~2→5~6, 1~8마디 다 채우면 1~4→9~12 (한 번만)
 function doCopies(p) {
   if (LV === 'basic') return '';
   const b = p.bars, cp = x => Object.assign(JSON.parse(JSON.stringify(x)), { cp: 1 });
@@ -818,7 +837,7 @@ function sfxTick(v = .12) { try { const a = ac(), t = a.currentTime, n = a.creat
 function throwSfx(D) { sfxRoll(); [.36, .64, .84].forEach((f, i) => setTimeout(() => sfxTick(.35 - i * .08), D * f * 1000)); }
 function sfxErase() { try { const a = ac(); for (let i = 0; i < 9; i++) { const t = a.currentTime + .5 + i * .17, n = a.createBufferSource(), len = 3500, b = a.createBuffer(1, len, a.sampleRate), d = b.getChannelData(0); for (let j = 0; j < len; j++) d[j] = (Math.random() * 2 - 1) * Math.sin(Math.PI * j / len); n.buffer = b; const f = a.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2600 + (i % 2) * 900; const g = a.createGain(); g.gain.value = .35; n.connect(f); f.connect(g); g.connect(a.destination); n.start(t); } } catch (e) {} }
 function sfxWhoosh() { try { const a = ac(), t = a.currentTime, o = a.createOscillator(), g = a.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(180, t); o.frequency.exponentialRampToValueAtTime(1400, t + .7); g.gain.setValueAtTime(.001, t); g.gain.exponentialRampToValueAtTime(.18, t + .1); g.gain.exponentialRampToValueAtTime(.001, t + .75); o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + .8); } catch (e) {} }
-function sfx(kind) { try { const t = ac().currentTime; ({ good: [72, 76, 79, 84], bad: [64, 60], step: [84], win: [72, 76, 79, 84, 88, 91] })[kind].forEach((m, i) => tone(m, t + i * .09, .12, .14)); } catch (e) {} }
+function sfx(kind) { try { const t = ac().currentTime; ({ good: [72, 76, 79, 84], bad: [64, 60], step: [84], win: [72, 76, 79, 84, 88, 91], buff: [60, 64, 67, 72, 76, 79, 84, 88, 91, 96] })[kind].forEach((m, i) => tone(m, t + i * (kind === 'buff' ? .055 : .09), .12, .14)); if (kind === 'buff') [96, 100, 103].forEach((m, i) => tone(m, t + 1.05 + i * .12, .2, .08)); } catch (e) {} }
 let playTimer = [];
 function playScore(bars, holder, onlyBar, lst) {
   playTimer.forEach(clearTimeout); playTimer = [];
@@ -1027,8 +1046,8 @@ function showRules() {
   · <b>공격</b>: 상대 한 명이 마지막으로 채운 마디를 지워요.<br>
   · <b>교환</b>: 원하면 상대와 악보를 통째로 바꿔요(상대는 거절 못 해요).<br>
   ${LV === 'basic' ? `· 8마디는 온음표 '도'로 정해져 있어요. 7마디까지 먼저 채운 사람이 1등!` : `· <b>${LVNAME[LV]}</b>: 16마디를 먼저 다 채운 사람이 1등! 마지막 음은 낮은 도나 높은 도.<br>
-  · <b>동기 반복</b>: 1~4마디를 다 채우면 다음 차례에 1~2마디가 5~6마디로 복사돼요(주사위도 굴려요).<br>
-  · <b>작은악절 반복</b>: 1~8마디를 다 채우면 다음 차례에 1~4마디가 9~12마디로 복사돼요.${LV === 'chal' ? `<br>
+  · <b>동기 반복</b>: 1~4마디를 다 채우면 바로 1~2마디가 5~6마디로 복사돼요(한 번만).<br>
+  · <b>작은악절 반복</b>: 1~8마디를 다 채우면 바로 1~4마디가 9~12마디로 복사돼요(한 번만).${LV === 'chal' ? `<br>
   · <b>화음 고르기</b>: 1·16마디 I, 8·15마디 V는 정해져 있고, 나머지는 채우기 전에 직접 골라요.<br>
   &nbsp;&nbsp;[규칙 1번] 같은 화음을 연달아 쓸 수 없어요. [규칙 2번] I는 어디에나 와요. I→ii·iii·IV·V·vi / ii→iii·IV·V·vi / iii→ii·IV·V·vi / IV→ii·iii·V·vi / V→I·ii·iii / vi→ii·IV·V<br>
   · 🔥 <b>비화성음</b>: 첫 음과 3박(센박)만 빼고 어디든! 지나가는 음(도-레-미)·이웃하는 음(미-파-미)으로만. 앞뒤 음은 화성음.<br>
@@ -1064,7 +1083,7 @@ function fx(kind, st, ev) { G.fx = { seq: G.fx.seq + 1, kind, st: st || null, ev
 // ── 규칙 (방장/한 화면 기기만 실행) ──
 function beginTurn() {
   const p = cur(); G.justDone = false; G.cmsg = '';
-  const cp = doCopies(p); if (cp) { G.cmsg = COPYMSG[cp]; fx('good', { t: cp === 'mot' ? '동기 반복!' : '작은악절 반복!', c: '#7fd6ff' }); }
+  const cp = doCopies(p); if (cp) { G.cmsg = COPYMSG[cp]; fx('buff', null, buffEv(cp, p, p.name)); }
   if (p.skip > 0) { G.msg = `🏝 무인도 탈출 도전! (남은 쉼 ${p.skip}번)`; setPhase('iroll'); }
   else if (p.space) setPhase('space');
   else setPhase('roll');
@@ -1107,7 +1126,12 @@ function afterFill() {
     if (left.length === 1) left[0].rank = G.ps.length;
     G.final = left.length <= 1; G.justDone = true;
     G.msg = `🎉 ${p.name} 악보 완성! <b>${p.rank}등</b>이에요!`; setPhase('msg', 3600);
-  } else nextTurn();
+  } else {
+    // 1~4(또는 1~8)마디를 다 채우면 바로 반복 복사 → 알림 보여 주고 다음 차례(주사위)로
+    const cp = doCopies(p);
+    if (cp) { fx('buff', null, buffEv(cp, p, p.name)); G.msg = `${p.name}: ${cp === 'mot' ? '1~4마디' : '1~8마디'}를 다 채웠어요!<br>` + COPYMSG[cp]; setPhase('msg', 3800); }
+    else nextTurn();
+  }
 }
 function okNotes(bi, r, notes) {
   if (!RHY[r] || !Array.isArray(notes) || notes.length !== RHY[r].length) return false;
@@ -1197,6 +1221,7 @@ function show() {
 }
 let stampUntil = 0, rtT = null;
 function playEv(ev) {
+  if (ev.type === 'buff') return playBuff(ev);
   const box = $('evt'), close = ms => { clearTimeout(box.t); box.t = setTimeout(() => { box.classList.remove('on'); box.innerHTML = ''; }, ms); };
   if (ev.type === 'shine') { const t = $('tok' + ev.p); if (t) { t.classList.remove('shine'); void t.offsetWidth; t.classList.add('shine'); setTimeout(() => t.classList.remove('shine'), 2200); } return; }
   if (ev.type === 'order') {
@@ -1228,6 +1253,19 @@ function playEv(ev) {
     box.innerHTML = `<div class="evc swap"><div class="sw-row">${nm(ev.a)}${arr}${nm(ev.b)}</div><div class="sw-sheets">${sh(ev.a, 'a')}${sh(ev.b, 'b')}</div><div class="evf">악보가 바뀌었어요!</div></div>`;
     box.classList.add('on'); setTimeout(sfxWhoosh, 600); setTimeout(() => sfx('good'), 1950); close(3000);
   }
+}
+function buffEv(kind, p, name) {
+  const src = kind === 'mot' ? [0, 1] : [0, 1, 2, 3], d0 = kind === 'mot' ? 4 : 8;
+  return { type: 'buff', kind, name, bars: src.map(i => p.bars[i]), d0 };
+}
+function playBuff(ev) {
+  const box = $('evt'), n = ev.bars.length, chip = (b, i, k) => `<div class="ch" ${k != null ? `style="animation-delay:${.9 + k * .15}s"` : ''}><b>${i + 1}</b>${oneBarSVG(b)}</div>`;
+  box.innerHTML = `<div class="evc buff"><span class="tag">✨ BUFF 획득! ✨</span><div class="bt">${ev.kind === 'mot' ? '동기 반복' : '작은악절 반복'}</div>
+    <div class="row">${ev.bars.map((b, i) => chip(b, i)).join('')}</div><div class="arr">▼ 복사! ▼</div>
+    <div class="row dst">${ev.bars.map((b, i) => chip(b, ev.d0 + i, i)).join('')}</div>
+    <div class="evf">${ev.name ? ev.name + ' ' : ''}+${n}마디 자동 완성! (${ev.d0 + 1}~${ev.d0 + n}마디)</div></div>`;
+  box.classList.add('on'); sfx('buff'); setTimeout(() => sfx('good'), 1800);
+  clearTimeout(box.t); box.t = setTimeout(() => { box.classList.remove('on'); box.innerHTML = ''; }, 3300);
 }
 function showStamp(st) {
   stampUntil = Date.now() + 1300;
@@ -1275,7 +1313,7 @@ function renderPlayers() {
     const st = p.rank ? '🎉 악보 완성!' : p.skip ? `🏝 무인도 · ${p.skip}번 쉼` : p.space ? '🚀 우주여행 대기' : `${cnt}/${NF()}마디 완성`;
     const tag = (NET.on && i === NET.me ? '<small>(나)</small>' : '') + (p.off ? '<small>연결 끊김</small>' : '');
     const slot = od.indexOf(i);
-    return `<div class="pp p${slot} ${i === G.turn && G.phase !== 'done' && G.phase !== 'order' && G.phase !== 'ordering' ? 'turn' : ''} ${p.off ? 'off' : ''}" data-i="${i}" style="--c:${p.color};order:${slot}" onclick="openBig(${i})" title="악보 크게 보기"><img class="av" src="img/av${i + 1}.png" alt="" style="border-color:${p.color}"><div style="flex:1"><div class="nm">${p.name}${tag}</div><div class="st">${st}</div><div class="prog ${NF() > 8 ? 'n16' : ''}">${done7.map((b, k) => `<i class="${b ? 'on' : ''} ${k === nowBi ? 'now' : ''}"></i>`).join('')}</div></div>${p.rank ? `<span class="rank">${p.rank}등</span>` : ''}</div>`;
+    return `<div class="pp p${slot} ${i === G.turn && G.phase !== 'done' && G.phase !== 'order' && G.phase !== 'ordering' ? 'turn' : ''} ${p.off ? 'off' : ''}" data-i="${i}" style="--c:${p.color};order:${slot}" onclick="openBig(${i})" title="악보 크게 보기"><img class="av" src="img/av${i + 1}.png" alt="" style="border-color:${p.color}"><div style="flex:1"><div class="nm">${p.name}${tag}</div><div class="st">${st}</div><div class="prog ${NF() > 8 ? 'n16' : ''}">${done7.map((b, k) => `<i class="${b ? 'on' : ''} ${b && b.cp ? 'cp' : ''} ${k === nowBi ? 'now' : ''}"></i>`).join('')}</div></div>${p.rank ? `<span class="rank">${p.rank}등</span>` : ''}</div>`;
   }).join('');
   if (moved) document.querySelectorAll('#panels .pp').forEach(el => { const b = before[el.dataset.i], a = el.getBoundingClientRect(); if (!b) return;
     el.style.transition = 'none'; el.style.transform = `translate(${b.left - a.left}px,${b.top - a.top}px)`; void el.offsetWidth;
@@ -1482,14 +1520,18 @@ function startSolo() {
 function drawSolo(hl) { LV = solo.lv; $('soloScore').innerHTML = scoreSVG(solo.bars, Object.assign(scoreLay(solo.bars.length), { active: nextBar(solo.bars), hl })); }
 async function soloRoll() {
   LV = solo.lv; $('soloRoll').disabled = true;
-  const cp = doCopies(solo); if (cp) { drawSolo(); sfx('good'); showStamp({ t: cp === 'mot' ? '동기 반복!' : '작은악절 반복!', c: '#7fd6ff' }); }
+  const cp = doCopies(solo); if (cp) { drawSolo(); playBuff(buffEv(cp, solo, '')); }
   const n = await rollDie($('soloDie')), bi = nextBar(solo.bars);
   $('soloMsg').innerHTML = (cp ? COPYMSG[cp] + '<br>' : '') + `리듬꼴 <b>${n}번</b>! ${bi + 1}마디를 채워요.`;
   await wait(400);
   const fill = ch => openFill(solo.bars, bi, n, false, `${bi + 1}마디 · 리듬꼴 ${n}번`, (r, notes) => {
     solo.bars[bi] = LV === 'basic' ? { r, notes } : { r, notes, ch }; sfx('good'); drawSolo();
     if (nextBar(solo.bars) < 0) { celebrate(); $('soloMsg').innerHTML = `🎉 ${NB()}마디 완성! <b>들어보기</b>를 눌러 내 노래를 들어 봐요.`; playScore(solo.bars, 'soloScore'); }
-    else { $('soloRoll').disabled = false; $('soloMsg').innerHTML = `좋아요! 이제 ${nextBar(solo.bars) + 1}마디 차례예요.`; }
+    else {
+      const cp = doCopies(solo);
+      if (cp) { drawSolo(); playBuff(buffEv(cp, solo, '')); }
+      $('soloRoll').disabled = false; $('soloMsg').innerHTML = (cp ? `${cp === 'mot' ? '1~4마디' : '1~8마디'}를 다 채웠어요! ` + COPYMSG[cp] + '<br>' : '좋아요! ') + `이제 ${nextBar(solo.bars) + 1}마디 차례예요. 주사위를 굴려요!`;
+    }
   }, { ch, fl: solo });
   if (LV === 'chal' && !fixedCh(bi)) chordAsk(solo.bars, bi, solo, `${bi + 1}마디 화음 고르기`, fill);
   else fill(fixedCh(bi));
