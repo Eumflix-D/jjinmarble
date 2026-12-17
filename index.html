@@ -365,7 +365,7 @@ body:has(#game.on) .homeBgm { display: none; }
 .td.d3 { right: 4%; animation: toss 1.8s 1.2s ease-in-out infinite; }
 @keyframes toss { 0%, 60%, 100% { transform: translateY(40%) rotate(0); } 30% { transform: translateY(-90%) rotate(270deg); } }
 @media (max-width: 600px) { .hf { height: 17vh; } .hf.hr img { margin-left: -12px; } .td { width: 24px; height: 24px; } }
-@media (max-width: 1250px) and (min-width: 901px) and (min-aspect-ratio: 4/3) { #tools { top: 84px; right: auto; left: 50%; transform: translateX(-50%); } }
+#tools.under { right: auto; left: 50%; transform: translateX(-50%); }
 /* 난이도 화면 */
 #level { flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 30px 16px; text-align: center; }
 #level h2 { font-size: 36px; text-shadow: 0 3px 0 rgba(0,0,0,.35); }
@@ -1078,8 +1078,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 // 캐릭터 (그림 = img/ch/<id>_fig.png, 얼굴 = <id>_face.png · 작업/캐릭터/얼굴만들기.py로 만듦). soon = 그림 준비 중
 const CHARS = [
   { id: 'dumok', n: '두목쌤' }, { id: 'blue', n: '현도쌤' }, { id: 'green', n: '음큐쌤' }, { id: 'mozart', n: '모차르트', era: '고전' },
-  { id: 'bach', n: '바흐', era: '바로크', soon: 1 }, { id: 'handel', n: '헨델', era: '바로크', soon: 1 }, { id: 'haydn', n: '하이든', era: '고전', soon: 1 },
-  { id: 'beethoven', n: '베토벤', era: '고전', soon: 1 }, { id: 'chopin', n: '쇼팽', era: '낭만', soon: 1 }, { id: 'debussy', n: '드뷔시', era: '근현대', soon: 1 }];
+  { id: 'bach', n: '바흐', era: '바로크' }, { id: 'handel', n: '헨델', era: '바로크' }, { id: 'haydn', n: '하이든', era: '고전' },
+  { id: 'beethoven', n: '베토벤', era: '고전' }, { id: 'chopin', n: '쇼팽', era: '낭만' }, { id: 'debussy', n: '드뷔시', era: '근현대' }];
 const cOk = c => Number.isInteger(c) && CHARS[c] && !CHARS[c].soon;
 const cFace = c => `img/ch/${CHARS[cOk(c) ? c : 0].id}_face.png`, cFig = c => `img/ch/${CHARS[cOk(c) ? c : 0].id}_fig.png`;
 function pcid(i) { const q = G && G.ps && G.ps[i]; return q && cOk(q.cid) ? q.cid : i % 4; }
@@ -1248,8 +1248,18 @@ function show() {
   if (builtGid !== G.gid) buildBoard();
   if (G.fx.seq > fxSeen) { fxSeen = G.fx.seq; G.fx.kind === 'cele' ? celebrate() : sfx(G.fx.kind); if (G.fx.st) showStamp(G.fx.st); if (G.fx.ev) playEv(G.fx.ev); }
   if (G.anim.seq > animSeen) { animSeen = G.anim.seq; runAnim(G.anim); }
-  placeTokens(); renderPlayers(); renderTurn();
+  placeTokens(); renderPlayers(); renderTurn(); fitTools();
 }
+// 위 버튼 줄(난이도·음악·규칙·끝내기)이 알림창과 겹치면 알림창 바로 아래 가운데로 옮김 (가로 화면만)
+function fitTools() {
+  const t = $('tools'), b = $('banner'); if (!t || !b) return;
+  t.classList.remove('under'); t.style.top = '';
+  if (getComputedStyle(b).position !== 'absolute') return;
+  const a = t.getBoundingClientRect(), c = b.getBoundingClientRect();
+  if (a.bottom <= c.top || a.top >= c.bottom || a.right <= c.left || a.left >= c.right) return;
+  t.classList.add('under'); t.style.top = Math.round(c.bottom + 8) + 'px';
+}
+addEventListener('resize', () => { if (G && $('game').classList.contains('on')) fitTools(); });
 let stampUntil = 0, rtT = null;
 function playEv(ev) {
   if (ev.type === 'buff') return playBuff(ev);
